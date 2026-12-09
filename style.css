@@ -1,0 +1,100 @@
+/* Dotmatter site styles
+   VOICE: a calm, honest physics lab notebook
+   IDEA: a drop test: things fall, bounce and settle exactly as physics says
+   PICTURE: the live drop simulation across the top of the home page (strobe rings, real gravity)
+   COLOUR/TYPE: paper, ink, one cobalt dot (the viewer's); Bricolage Grotesque (brand)
+   LAYOUT: hero sim, promise, first experiment, library, gut-vs-physics score, how we work */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f0e7,#13151d);--ink:light-dark(#181b28,#f1ede4);--soft:light-dark(#555a6b,#a6a9b7);
+  --card:light-dark(#fbf8f2,#1b1e29);--line:light-dark(#e2dccf,#2a2e3c);--lane:light-dark(#e6e0d3,#232735);
+  --cobalt:#2e5bff;--cobalt-ink:light-dark(#2347d6,#7d98ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Bricolage Grotesque",system-ui,-apple-system,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0 0 .35em;font-weight:800;letter-spacing:-.01em}
+h1{font-size:clamp(36px,5.4vw,58px)}h2{font-size:clamp(26px,3.2vw,36px)}h3{font-size:20px}
+p{margin:0 0 1em;max-width:66ch}
+.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;min-height:62px}
+.wm{display:inline-flex;align-items:center;font-weight:800;font-size:24px;text-decoration:none;letter-spacing:-.01em}
+.wm i{width:.52em;height:.52em;border-radius:50%;background:var(--cobalt);display:inline-block;margin:0 .03em;transform:translateY(.07em)}
+.nav{display:flex;gap:4px 18px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.nav a{text-decoration:none;font-size:15px;color:var(--soft);padding:10px 2px}
+.nav a:hover,.nav a[aria-current=page]{color:var(--ink)}
+@media(max-width:620px){.nav .opt{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font-weight:700;text-decoration:none;border:1.5px solid var(--ink);background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.btn .dot{width:10px;height:10px;border-radius:50%;background:var(--cobalt)}
+
+/* sections */
+.band{padding:clamp(36px,6vw,80px) 0}
+.rule{border-top:1px solid var(--line)}
+.foot{border-top:1px solid var(--line);padding:32px 0 48px;font-size:14px;color:var(--soft)}
+.foot a{color:var(--soft)}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
+
+/* hero drop test */
+.hero{padding-top:8px}
+.fig{position:relative;height:clamp(220px,30vw,330px);border-bottom:1px solid var(--line);cursor:crosshair;touch-action:manipulation}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig .floor{position:absolute;left:0;right:0;bottom:0;height:0}
+.cap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:14px;color:var(--soft);padding-top:10px}
+.cap b{color:var(--cobalt-ink);font-weight:700}
+.planets{display:inline-flex;gap:4px;margin-left:auto}
+.planets button{font:inherit;font-size:13px;color:var(--soft);background:none;border:1px solid var(--line);border-radius:99px;padding:3px 11px;cursor:pointer}
+.planets button[aria-pressed=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.gnum{font-variant-numeric:tabular-nums;color:var(--ink)}
+
+.lead{font-size:clamp(18px,1.8vw,21px);color:var(--soft);max-width:58ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.intro{padding-top:clamp(28px,4vw,52px);padding-bottom:clamp(36px,5vw,64px)}
+
+/* first experiment */
+.first{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:center;background:var(--card);border-radius:22px;padding:clamp(20px,3vw,36px)}
+.tag{font-size:14px;color:var(--soft);margin-bottom:6px}
+.tag .n{color:var(--cobalt-ink);font-weight:800}
+.q{display:inline-block;border:1.5px dashed var(--cobalt);color:var(--cobalt-ink);border-radius:10px;padding:8px 14px;font-weight:700;margin:6px 0 14px}
+.globe{aspect-ratio:1;max-width:300px;width:100%;justify-self:center}
+@media (max-width:780px){.first{grid-template-columns:minmax(0,1fr)}}
+
+/* library */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.card{background:var(--card);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:6px;min-height:200px}
+.card p{font-size:15px;color:var(--soft);margin:0}
+.card .go{margin-top:auto;padding-top:12px;font-weight:700;font-size:15px}
+.card.soon{background:transparent;border:1.5px dashed var(--line)}
+.pill{display:inline-block;font-size:13px;border-radius:99px;padding:3px 10px;border:1px solid var(--line);color:var(--soft);width:max-content}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+/* gut vs physics */
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+.board{display:flex;align-items:center;gap:18px;font-weight:800;font-size:clamp(40px,7vw,72px);font-variant-numeric:tabular-nums;line-height:1}
+.board small{display:block;font-size:13px;font-weight:400;color:var(--soft);text-align:center;margin-top:6px}
+.board .vs{font-size:24px;color:var(--soft)}
+@media (max-width:620px){.score{grid-template-columns:minmax(0,1fr)}}
+
+/* how we work */
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:20px 0}
+.how div{border-top:3px solid var(--ink);padding-top:12px}
+.how div:first-child{border-color:var(--cobalt)}
+.how p{font-size:15px;color:var(--soft)}
+@media (max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+
+/* text pages */
+.page{padding-top:clamp(28px,4vw,52px);padding-bottom:clamp(36px,5vw,64px)}
+.page h2{margin-top:1.4em}
+.page ol,.page ul{max-width:66ch;padding-left:1.2em}
+.page li{margin-bottom:.5em}
+.note{background:var(--card);border-left:3px solid var(--cobalt);border-radius:0 12px 12px 0;padding:14px 18px;max-width:66ch}
