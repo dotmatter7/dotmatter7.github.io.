@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://dotmatter.co.uk/">
 <link rel="icon" href="/icon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#f4f0e7">
+<meta name="theme-color" content="#0f1118">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dotmatter">
 <meta property="og:title" content="Dotmatter · Big what-ifs, settled by real physics">
@@ -17,84 +17,56 @@
 <meta property="og:image" content="https://dotmatter.co.uk/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="wm" href="/" aria-label="Dotmatter home">d<i></i>tmatter</a>
-  <nav class="nav"><a href="#experiments">Experiments</a><a class="opt" href="#score">Your gut vs Physics</a><a href="/how-it-works/">How it works</a></nav>
+  <nav class="nav"><a href="#log">Lab log</a><a class="opt" href="#score">Your gut vs Physics</a><a href="/how-it-works/">How it works</a></nav>
 </div></header>
 
 <main>
-<section class="hero">
-  <div class="fig" id="fig"><canvas id="sim" aria-label="Live simulation: balls dropping and bouncing under real gravity, each leaving strobe rings at equal moments in time. Click to drop your own."></canvas></div>
-  <div class="wrap cap">
-    <span>Live: a 2-metre drop test with real gravity and real air resistance. Each ring marks 1/20 of a second. Tap or click to drop your own.</span>
-    <span><b>●</b> The blue dot is yours.</span>
-    <span class="planets" role="group" aria-label="Choose what to drop">
-      <button type="button" data-o="bowling" aria-pressed="false">Bowling ball</button><button type="button" data-o="tennis" aria-pressed="true">Tennis ball</button><button type="button" data-o="penny" aria-pressed="false">Penny</button><button type="button" data-o="feather" aria-pressed="false">Feather</button>
-    </span>
-  </div>
+<section class="hero" id="hero">
+  <canvas id="sim" aria-label="Live drop test: objects fall from rest with real gravity and air resistance, leaving a ring every twentieth of a second. Tap to drop your own."></canvas>
+  <div class="over"><div class="wrap">
+    <h1>Big what&#8209;ifs, settled by real physics.</h1>
+    <p class="lede">We build the world out of thousands of dots of matter, give them the real laws of physics, press play and show you what happens.</p>
+    <div class="row"><a class="act main" href="https://www.youtube.com/@dotmatter"><span class="dot"></span>Watch on YouTube</a><a class="act" href="#log">See the lab log</a></div>
+    <div class="ctl" role="group" aria-label="Choose what to drop">
+      <span class="lbl">Drop:</span>
+      <button type="button" data-o="bowling" aria-pressed="false">bowling ball</button><button type="button" data-o="tennis" aria-pressed="true">tennis ball</button><button type="button" data-o="penny" aria-pressed="false">penny</button><button type="button" data-o="feather" aria-pressed="false">feather</button>
+      <span class="note">Live: a 2 m drop with real gravity and air drag. A ring every 1/20 s. Tap to drop yours, <b>the blue one</b>.</span>
+    </div>
+  </div></div>
 </section>
 
-<section class="wrap intro">
-  <h1>Big what-ifs, settled by real physics.</h1>
-  <p class="soft" style="font-size:20px;margin-top:-6px">No guessing. Just matter doing what matter does.</p>
-  <p class="lead">What if Earth stopped spinning? What if you jumped into a tunnel through the planet? What if the Moon came twice as close? We build the world out of thousands of dots of matter, give them the real laws of physics, press play and show you what happens. And when the answer surprises us too, we say so.</p>
-  <div class="cta"><a class="btn solid" href="#experiments"><span class="dot"></span>Play the simulations</a><a class="btn" href="https://www.youtube.com/@dotmatter">Watch on YouTube</a></div>
-</section>
-
-<section class="band rule" id="first"><div class="wrap">
-  <div class="first">
-    <div>
-      <div class="tag"><span class="n">001</span> · The first experiment · coming soon</div>
-      <h2>What if Earth stopped spinning?</h2>
-      <p class="soft">Everyone talks about the winds. We simulated the oceans. Spin is the only thing holding a bulge of water around the equator. Take it away, and gravity has other plans.</p>
-      <div class="q">Where does the water go?</div>
-      <div class="cta" style="margin-top:4px"><a class="btn" href="https://www.youtube.com/@dotmatter?sub_confirmation=1"><span class="dot"></span>Subscribe to see it first</a></div>
-    </div>
-    <canvas class="globe" id="globe" width="600" height="600" aria-label="A globe made of dots, with the oceans drifting towards the poles"></canvas>
-  </div>
+<section class="band" id="log"><div class="wrap">
+  <p class="kicker">Lab log</p>
+  <h2>Experiments on the bench</h2>
+  <p class="soft">Each one becomes a video, and a simulation here you can run yourself.</p>
+  <ol class="log">
+    <li><span class="n">001</span><div><h3>What if Earth stopped spinning?</h3><p>Everyone talks about the winds. We simulated the oceans.</p><span class="st">In the lab · coming soon</span></div><canvas id="m1" aria-label="A globe of dots whose oceans drain towards the poles"></canvas></li>
+    <li><span class="n">002</span><div><h3>A tunnel through the Earth</h3><p>Jump in at one end. How long until you come out the other?</p><span class="st">Coming soon</span></div><canvas id="m2" aria-label="A ball falling back and forth through a tunnel in a planet"></canvas></li>
+    <li><span class="n">003</span><div><h3>The "deadly" penny drop</h3><p>A coin and a bowling ball from 300 metres up. Which one should you fear?</p><span class="st">Coming soon</span></div><canvas id="m3" aria-label="A penny and a bowling ball falling side by side from a great height"></canvas></li>
+  </ol>
 </div></section>
 
-<section class="band rule" id="experiments"><div class="wrap">
-  <h2>The experiments</h2>
-  <p class="soft">Every episode comes with its simulation, so you can change the numbers and check ours.</p>
-  <div class="grid">
-    <div class="card soon">
-      <span class="pill">001 · Planet</span><h3>What if Earth stopped spinning?</h3>
-      <p>The oceans. Not the winds.</p><span class="go soft">Coming soon</span>
-    </div>
-    <div class="card soon">
-      <span class="pill">002 · Gravity</span><h3>A tunnel through the Earth</h3>
-      <p>Jump in at one end. How long until you come out the other?</p><span class="go soft">Coming soon</span>
-    </div>
-    <div class="card soon">
-      <span class="pill">003 · Air</span><h3>The "deadly" penny drop</h3>
-      <p>A coin from the top of a skyscraper. Myth, or murder weapon?</p><span class="go soft">Coming soon</span>
-    </div>
-  </div>
-</div></section>
-
-<section class="band rule" id="score"><div class="wrap score">
-  <div>
-    <h2>Your gut vs Physics</h2>
-    <p class="soft">Before every reveal, you guess what happens. Then the simulation answers. Physics doesn't care what feels right, so we keep score all season. Vote in the poll on each new episode.</p>
-  </div>
-  <div class="board" aria-label="Season 1 score: Your gut 0, Physics 0">
-    <div>0<small>Your gut</small></div><span class="vs">–</span><div>0<small>Physics</small></div>
-  </div>
+<section class="band rule" id="score"><div class="wrap">
+  <p class="kicker">Your gut vs Physics · Season 1</p>
+  <div class="big" aria-label="Your gut 0, Physics 0">0<span class="dash">–</span>0 <span class="lab">gut vs physics</span></div>
+  <p class="soft">Before every reveal, you vote on what you think happens. Then the simulation answers. Physics doesn't care what feels right, so we keep score all season.</p>
 </div></section>
 
 <section class="band rule"><div class="wrap">
-  <h2>How we work</h2>
-  <div class="how">
-    <div><h3>Real physics</h3><p>Every answer comes from a simulation we built and ran on the actual equations, gravity, fluids and all, not from opinion or a hunch.</p></div>
-    <div><h3>Run it yourself</h3><p>Each episode's simulation is playable here with our exact settings, so you can rerun the experiment, change a number and see what changes.</p></div>
-    <div><h3>Honest limits</h3><p>Every result says what the model leaves out. If we get something wrong, we correct it in public.</p></div>
-  </div>
-  <a class="btn" href="/how-it-works/">How it works</a>
+  <p class="kicker">House rules</p>
+  <h2>How the lab works</h2>
+  <ol class="rules">
+    <li><div><b>Real physics, not hunches</b><span>Every answer comes from a simulation built on the actual equations: gravity, momentum, pressure, drag.</span></div></li>
+    <li><div><b>Run it yourself</b><span>Each experiment is playable here with our exact settings. Change a number and see what changes.</span></div></li>
+    <li><div><b>Honest limits</b><span>Every result says what the model leaves out. If we get something wrong, we correct it in public.</span></div></li>
+  </ol>
+  <a class="act" href="/how-it-works/">How it works in full</a>
 </div></section>
 </main>
 
@@ -105,82 +77,86 @@
 
 <script>
 {
-// Live drop test: objects fall from rest under real gravity with quadratic air drag
-// (a = g(1 - v|v|/vt^2)), bounce off the floor and leave strobe rings every 1/20 s.
-// The scene is 2 m tall, so fall times are true to life. vt = terminal velocity.
-const cv=document.getElementById('sim'),fig=document.getElementById('fig'),g=cv.getContext('2d');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const HEIGHT_M=2.0,STROBE=1/20,RING_LIFE=1.6,REST_LIFE=1.4,G=9.81;
-const OBJ={bowling:{vt:85,e:0.12,r:1.6},tennis:{vt:30,e:0.73,r:1},penny:{vt:11,e:0.3,r:0.75},feather:{vt:0.6,e:0,r:0.85}};
-let W=0,H=0,pxm=1,R=6,O=OBJ.tennis,balls=[],rings=[],t=0,last=0,spawn=0,running=true;
-function col(v){const s=document.createElement('span');s.style.color=v;document.body.appendChild(s);const c=getComputedStyle(s).color;s.remove();return c}
-let INK=col('var(--ink)');const COB='#2e5bff';
-function setup(){const dpr=devicePixelRatio||1;W=fig.clientWidth;H=fig.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
-  R=W<600?4.5:6;pxm=(H-3.2*R-14)/HEIGHT_M}
-function drop(x,yTop,mine){balls.push({x,y:yTop,v:0,mine,rest:0,next:0,bounces:0,o:O,sway:Math.random()*6.28})}
-function autoDrop(){const x=R*3+Math.random()*(W-R*6);drop(x,0,false)}
-function step(dt){
-  t+=dt;spawn-=dt;
-  if(spawn<=0){autoDrop();spawn=(0.07+Math.random()*0.12)*(1440/Math.max(W,360))*(O===OBJ.feather?2.5:1)}
-  const floor=HEIGHT_M;
-  for(const b of balls){
-    if(b.rest>0){b.rest+=dt;continue}
-    b.v+=G*(1-b.v*Math.abs(b.v)/(b.o.vt*b.o.vt))*dt;b.y+=b.v*dt;
-    if(b.o===OBJ.feather){b.sway+=dt*2.2;b.x+=Math.sin(b.sway)*dt*22}
-    if(b.y>=floor){b.y=floor;b.v=-b.v*b.o.e;b.bounces++;if(Math.abs(b.v)<0.35||b.bounces>6){b.v=0;b.rest=1e-6}}
-    b.next-=dt;if(b.next<=0){rings.push({x:b.x,y:b.y,age:0,mine:b.mine,s:b.o.r});b.next+=STROBE}
-  }
-  for(const r of rings)r.age+=dt;
-  rings=rings.filter(r=>r.age<RING_LIFE);
-  balls=balls.filter(b=>b.rest<REST_LIFE);
-}
-function Y(m){return 7+R*1.6+m*pxm}
-function draw(){
-  g.clearRect(0,0,W,H);
-  for(const r of rings){const a=(1-r.age/RING_LIFE)*0.55;if(a<=0)continue;
-    g.globalAlpha=a;g.strokeStyle=r.mine?COB:INK;g.lineWidth=1.2;g.beginPath();g.arc(r.x,Y(r.y),R*r.s-0.6,0,7);g.stroke()}
-  for(const b of balls){const fade=b.rest>0?Math.max(0,1-b.rest/REST_LIFE):1;g.globalAlpha=fade;
-    g.fillStyle=b.mine?COB:INK;g.beginPath();g.arc(b.x,Y(b.y),R*b.o.r*(b.mine?1.35:1),0,7);g.fill()}
-  g.globalAlpha=1;
-}
-function loop(now){if(!running)return;const dt=Math.min(0.05,(now-last)/1000);last=now;
-  const n=Math.ceil(dt/0.004);for(let i=0;i<n;i++)step(dt/n);draw();requestAnimationFrame(loop)}
-fig.addEventListener('pointerdown',e=>{const r=fig.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;
-  drop(Math.min(W-R*2,Math.max(R*2,x)),Math.max(0,Math.min(HEIGHT_M*0.95,(y-7-R)/pxm)),true);if(reduce){for(let i=0;i<250;i++)step(0.004);draw()}});
-document.querySelectorAll('.planets button').forEach(btn=>btn.addEventListener('click',()=>{
-  document.querySelectorAll('.planets button').forEach(b=>b.setAttribute('aria-pressed',b===btn));
-  O=OBJ[btn.dataset.o];balls=[];rings=[];spawn=0}));
-setup();
-setTimeout(()=>drop(W*0.3,0,true),400);
-if(reduce){for(let i=0;i<300;i++)step(0.004);draw()}
-else{
-  new IntersectionObserver(e=>{const vis=e[0].isIntersecting;if(vis&&!running){running=true;last=performance.now();requestAnimationFrame(loop)}else if(!vis)running=false}).observe(fig);
-  last=performance.now();requestAnimationFrame(loop);
-}
-let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{setup();draw()},150)}).observe(fig);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{INK=col('var(--ink)')});
-}
+const CREAM='#f4f0e7',COB='#2e5bff',FAINT='rgba(244,240,231,.12)';
+function fit(cv){const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*d;cv.height=h*d;const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return{g,w,h}}
+const live=[];function every(fn){live.push(fn)}
+let last=performance.now();function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;for(const f of live)f(dt);requestAnimationFrame(frame)}
+
+// HERO: drop test. Quadratic air drag a = g(1 - v|v|/vt^2); the drop zone is 2 m tall, so timings are real.
 {
-// Episode 001 teaser: a dot globe whose oceans slowly drain towards the poles as the spin stops.
-const cv=document.getElementById('globe'),g=cv.getContext('2d'),S=600,C=S/2,R=S*0.44;
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function col(v){const s=document.createElement('span');s.style.color=v;document.body.appendChild(s);const c=getComputedStyle(s).color;s.remove();return c}
-let INK=col('var(--ink)'),LANE=col('var(--lane)');
-const pts=[];const step=14;
-for(let y=-R;y<=R;y+=step)for(let x=-R;x<=R;x+=step){if(x*x+y*y<=R*R)pts.push({x,y,lat:Math.asin(Math.max(-1,Math.min(1,y/R)))})}
-let k=0,dir=1,last=performance.now();
-function draw(){g.clearRect(0,0,S,S);
-  // k=0: spinning (oceans everywhere but a few continents); k=1: stopped (water at the poles, dry band)
-  const band=0.15+k*0.55;
-  for(const p of pts){const lat=Math.abs(p.lat);
-    const n=Math.sin(p.x*0.031+p.y*0.017)+Math.sin(p.x*0.012-p.y*0.027);
-    // spinning: today's oceans (noise continents); stopped: water pooled beyond ~35 degrees latitude
-    const wet=(1-k)*(1.05-n)*0.5+k*(lat-0.62)>0;
-    g.fillStyle=wet?INK:LANE;g.beginPath();g.arc(C+p.x,C+p.y,wet?3.6:3.1,0,7);g.fill()}
+const cv=document.getElementById('sim');let S,zone,pxm=1,R=6;
+const G=9.81,STROBE=1/20,RING=1.6,REST=1.4;
+const OBJ={bowling:{vt:85,e:.12,r:1.6},tennis:{vt:30,e:.73,r:1},penny:{vt:11,e:.3,r:.75},feather:{vt:.6,e:0,r:.85}};
+let O=OBJ.tennis,balls=[],rings=[],spawn=0;
+function setup(){S=fit(cv);R=S.w<600?4.5:6.5;
+  // wide screens: drop on the right, clear of the headline; narrow screens: drop in the top part
+  const hr=cv.getBoundingClientRect(),ct=document.querySelector('.ctl').getBoundingClientRect(),h1=document.querySelector('.hero h1').getBoundingClientRect();
+  zone=S.w>=900?{x0:S.w*.58,x1:S.w-30,top:100,bot:ct.top-hr.top-26}:{x0:20,x1:S.w-20,top:86,bot:Math.max(200,h1.top-hr.top-28)};
+  pxm=(zone.bot-zone.top-R*2)/2}
+function drop(x,ym,mine){balls.push({x,y:ym,v:0,mine,rest:0,next:0,b:0,o:O,s:Math.random()*6.3})}
+function step(dt){spawn-=dt;if(spawn<=0){drop(zone.x0+R*2+Math.random()*(zone.x1-zone.x0-R*4),0,false);spawn=(.08+Math.random()*.14)*(1200/Math.max(zone.x1-zone.x0,300))*(O===OBJ.feather?2.5:1)}
+  for(const b of balls){if(b.rest>0){b.rest+=dt;continue}
+    b.v+=G*(1-b.v*Math.abs(b.v)/(b.o.vt*b.o.vt))*dt;b.y+=b.v*dt;
+    if(b.o===OBJ.feather){b.s+=dt*2.2;b.x+=Math.sin(b.s)*dt*22}
+    if(b.y>=2){b.y=2;b.v=-b.v*b.o.e;if(Math.abs(b.v)<.35||++b.b>6){b.v=0;b.rest=1e-6}}
+    b.next-=dt;if(b.next<=0){rings.push({x:b.x,y:b.y,a:0,m:b.mine,r:b.o.r});b.next+=STROBE}}
+  for(const r of rings)r.a+=dt;rings=rings.filter(r=>r.a<RING);balls=balls.filter(b=>b.rest<REST)}
+const Y=m=>zone.top+R*1.6+m*pxm;
+function draw(){const g=S.g;g.clearRect(0,0,S.w,S.h);
+  g.strokeStyle=FAINT;g.lineWidth=1;g.beginPath();g.moveTo(zone.x0,Y(2)+R*1.7);g.lineTo(zone.x1,Y(2)+R*1.7);g.stroke();
+  for(const r of rings){const a=(1-r.a/RING)*.5;g.globalAlpha=a;g.strokeStyle=r.m?COB:CREAM;g.lineWidth=1.2;g.beginPath();g.arc(r.x,Y(r.y),R*r.r-.6,0,7);g.stroke()}
+  for(const b of balls){g.globalAlpha=b.rest>0?Math.max(0,1-b.rest/REST):1;g.fillStyle=b.mine?COB:CREAM;g.beginPath();g.arc(b.x,Y(b.y),R*b.o.r*(b.mine?1.35:1),0,7);g.fill()}
+  g.globalAlpha=1}
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const xm=Math.min(zone.x1-R*2,Math.max(zone.x0+R*2,x)),ym=Math.max(0,Math.min(1.9,(y-zone.top-R*1.6)/pxm));drop(xm,ym,true);if(reduce){for(let i=0;i<250;i++)step(.004);draw()}});
+document.querySelectorAll('.ctl button').forEach(bt=>bt.addEventListener('click',()=>{document.querySelectorAll('.ctl button').forEach(b=>b.setAttribute('aria-pressed',b===bt));O=OBJ[bt.dataset.o];balls=[];rings=[];spawn=0}));
+setup();setTimeout(()=>drop(zone.x0+(zone.x1-zone.x0)*.35,0,true),500);
+let on=true;new IntersectionObserver(e=>{on=e[0].isIntersecting}).observe(cv);
+if(reduce){for(let i=0;i<300;i++)step(.004);draw()}else every(dt=>{if(!on)return;const n=Math.ceil(dt/.004);for(let i=0;i<n;i++)step(dt/n);draw()});
+let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{setup();draw()},150)}).observe(cv);
 }
-function loop(now){const dt=(now-last)/1000;last=now;k+=dir*dt*0.18;if(k>1.25){dir=-1}if(k<-0.4){dir=1}
-  const kk=k;k=Math.max(0,Math.min(1,kk));draw();k=kk;requestAnimationFrame(loop)}
-if(reduce){k=1;draw()}else requestAnimationFrame(loop);
+
+// 001: dot globe, oceans drain to the poles as the spin stops, then refill.
+{
+const cv=document.getElementById('m1');let S,pts=[],k=0,dir=1;
+function setup(){S=fit(cv);pts=[];const R=Math.min(S.w,S.h)*.46,st=Math.max(5,R/7.5);
+  for(let y=-R;y<=R;y+=st)for(let x=-R;x<=R;x+=st)if(x*x+y*y<=R*R)pts.push({x,y,lat:Math.abs(Math.asin(y/R)),n:Math.sin(x*.31/st*4.6+y*.17/st*4.6)+Math.sin(x*.12/st*4.6-y*.27/st*4.6)});pts.R=R;pts.st=st}
+function draw(){const g=S.g,cx=S.w/2,cy=S.h/2,kk=Math.max(0,Math.min(1,k));g.clearRect(0,0,S.w,S.h);
+  for(const p of pts){const wet=(1-kk)*(1.05-p.n)*.5+kk*(p.lat-.62)>0;g.fillStyle=wet?CREAM:'rgba(244,240,231,.16)';g.beginPath();g.arc(cx+p.x,cy+p.y,pts.st*(wet?.26:.2),0,7);g.fill()}}
+setup();new ResizeObserver(()=>{setup();draw()}).observe(cv);
+if(reduce){k=1;draw()}else every(dt=>{k+=dir*dt*.2;if(k>1.3)dir=-1;if(k<-.4)dir=1;draw()});
+}
+
+// 002: gravity tunnel. Inside a uniform planet the pull grows with distance from the centre,
+// so the faller swings end to end in simple harmonic motion (strobe rings show it fastest at the centre).
+{
+const cv=document.getElementById('m2');let S,t=0,rings=[],nx=0;
+function draw(dt){const g=S.g,cx=S.w/2,cy=S.h/2,R=Math.min(S.w,S.h)*.44;t+=dt;g.clearRect(0,0,S.w,S.h);
+  g.strokeStyle='rgba(244,240,231,.35)';g.lineWidth=1.2;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+  g.strokeStyle='rgba(244,240,231,.14)';g.beginPath();g.moveTo(cx-R,cy);g.lineTo(cx+R,cy);g.stroke();
+  const x=cx-(R-4)*Math.cos(t*1.6);nx-=dt;if(nx<=0){rings.push({x,a:0});nx=.09}
+  for(const r of rings){r.a+=dt;g.globalAlpha=Math.max(0,.45-r.a*.45);g.strokeStyle=CREAM;g.beginPath();g.arc(r.x,cy,3.6,0,7);g.stroke()}
+  rings=rings.filter(r=>r.a<1);g.globalAlpha=1;g.fillStyle=CREAM;g.beginPath();g.arc(x,cy,4.2,0,7);g.fill()}
+S=fit(cv);new ResizeObserver(()=>{S=fit(cv);draw(0)}).observe(cv);
+if(reduce)draw(0);else every(draw);
+}
+
+// 003: penny vs bowling ball from 300 m with real drag (time sped up 8x). The penny hits terminal speed fast and falls behind.
+{
+const cv=document.getElementById('m3');let S,a,b,hold=0;
+function reset(){a={y:0,v:0,vt:11};b={y:0,v:0,vt:85};hold=0}
+function step(o,dt){if(o.y>=300)return;o.v+=9.81*(1-o.v*o.v/(o.vt*o.vt))*dt;o.y=Math.min(300,o.y+o.v*dt)}
+function draw(dt){const g=S.g;g.clearRect(0,0,S.w,S.h);const top=8,bot=S.h-8,Y=m=>top+m/300*(bot-top);
+  for(let i=0;i<20;i++){step(a,dt*8/20);step(b,dt*8/20)}
+  if(a.y>=300&&b.y>=300){hold+=dt;if(hold>1.6)reset()}
+  const xa=S.w*.36,xb=S.w*.64;g.strokeStyle='rgba(244,240,231,.14)';g.lineWidth=1;g.beginPath();g.moveTo(S.w*.2,bot+.5);g.lineTo(S.w*.8,bot+.5);g.stroke();
+  g.fillStyle=CREAM;g.beginPath();g.arc(xa,Y(a.y)-3,3,0,7);g.fill();g.beginPath();g.arc(xb,Y(b.y)-6,6,0,7);g.fill()}
+S=fit(cv);reset();new ResizeObserver(()=>{S=fit(cv);draw(0)}).observe(cv);
+if(reduce){a.y=300;b.y=300;draw(0)}else every(draw);
+}
+
+if(!reduce)requestAnimationFrame(frame);
 }
 </script>
 </body>
