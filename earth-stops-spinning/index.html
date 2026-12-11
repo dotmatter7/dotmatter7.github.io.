@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stop the Earth yourself · Dotmatter 001</title>
+<meta name="description" content="Slow Earth's spin to a stop and watch where the oceans go. The playable simulation from Dotmatter episode 001, with real topography and the real physics.">
+<link rel="canonical" href="https://dotmatter.co.uk/earth-stops-spinning/">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0f1118">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dotmatter">
+<meta property="og:title" content="Stop the Earth yourself · Dotmatter 001">
+<meta property="og:description" content="Slow Earth's spin to a stop and watch where the oceans go. The famous map gets it wrong.">
+<meta property="og:url" content="https://dotmatter.co.uk/earth-stops-spinning/">
+<meta property="og:image" content="https://dotmatter.co.uk/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-top:clamp(96px,11vw,132px);padding-bottom:clamp(36px,5vw,64px)}
+@media(max-width:860px){.lab{grid-template-columns:1fr}}
+.globe{position:relative;aspect-ratio:1;width:100%;max-width:640px;margin:0 auto}
+.globe canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.globe canvas:active{cursor:grabbing}
+.hint{position:absolute;left:0;right:0;bottom:-4px;text-align:center;font-size:13px;color:var(--faint)}
+.panel label{display:block;font-size:14px;color:var(--soft);margin:22px 0 6px}
+.yr{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(44px,6vw,72px);line-height:1;font-variant-numeric:tabular-nums}
+.yr small{font-size:.32em;color:var(--soft);font-weight:600;margin-left:.3em}
+input[type=range]{width:100%;accent-color:var(--cobalt);height:32px}
+.btns{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:14px;align-items:center}
+.btns button{font:inherit;font-weight:600;cursor:pointer}
+.play{min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;gap:10px}
+.play .dot{width:10px;height:10px;border-radius:50%;background:var(--cobalt)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{background:none;border:0;color:var(--soft);padding:9px 14px;border-radius:999px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--cobalt)}
+.read{margin-top:22px;border-top:1px solid var(--line)}
+.read div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.read b{font-variant-numeric:tabular-nums;font-weight:600}
+.read .wet{color:var(--cobalt-ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--soft);margin-top:14px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 28px;margin-top:18px;border-top:1px solid var(--line)}
+.cities div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.cities b{font-variant-numeric:tabular-nums;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,3vw,32px);margin-top:22px}
+.card h3{margin-top:0}
+.card ul{margin:0 0 1em;padding-left:1.2em;color:var(--soft)}
+.card li{margin:4px 0}
+.foot{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--faint)}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+</style>
+</head>
+<body>
+<header class="top page-top"><div class="wrap">
+  <a class="wm" href="/" aria-label="Dotmatter home">d<i></i>tmatter</a>
+  <nav class="nav"><a href="/#log">Lab log</a><a class="opt" href="/#score">Your gut vs Physics</a><a href="/how-it-works/">How it works</a></nav>
+</div></header>
+<main>
+<section class="wrap lab">
+  <div class="globe">
+    <canvas id="g" aria-label="A globe made of dots. As Earth's spin slows, the oceans drain away from the equator and flood the far north and far south."></canvas>
+    <div class="hint">Drag to turn the planet</div>
+  </div>
+  <div class="panel">
+    <p class="kicker">Experiment 001 · playable</p>
+    <h1 style="font-size:clamp(34px,4.6vw,56px)">Stop the Earth yourself.</h1>
+    <p class="soft">Slow the spin to a stop over 40 years and watch where the oceans go. Real land and seabed heights, real physics.</p>
+    <div class="yr" id="yr" aria-live="polite">Year 0<small>spin 100%</small></div>
+    <label for="t">Time since the spin started slowing</label>
+    <input id="t" type="range" min="0" max="40" step="0.1" value="0">
+    <div class="btns">
+      <button class="play" id="play"><span class="dot"></span><span id="playl">Play the 40 years</span></button>
+      <div class="seg" role="group" aria-label="Which Earth">
+        <button id="mReal" aria-pressed="true">Real Earth</button>
+        <button id="mFam" aria-pressed="false">The famous map</button>
+      </div>
+    </div>
+    <div class="key">
+      <span><i style="background:#f4f0e7"></i>Land</span><span><i style="background:#28408a"></i>Ocean</span><span><i style="background:#5a8aff"></i>New sea</span><span><i style="background:#cdba8c"></i>Dry seabed</span>
+    </div>
+    <div class="read">
+      <div><span>Earth's surface that's dry land</span><b id="land">29%</b></div>
+      <div><span>London</span><b id="ldn">67 m above sea</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="band rule"><div class="wrap">
+  <p class="kicker">Where would you be?</p>
+  <h2>12 cities, once the spin has stopped</h2>
+  <p class="soft" id="citynote">Depth of water over each city, or height above the new sea, at the end of the 40 years.</p>
+  <div class="cities" id="cities"></div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <p class="kicker">Model card</p>
+  <h2>What's in this simulation, and what isn't</h2>
+  <div class="card">
+    <h3>What's in it</h3>
+    <ul>
+      <li>Real heights of land and depths of seabed for the whole planet (SRTM30_PLUS, Becker et al., 2009).</li>
+      <li>The same amount of water from start to finish. Water only moves. None is added or lost.</li>
+      <li>As the spin slows, the outward fling at the equator fades, so the sea's surface changes shape and water runs to the new low ground.</li>
+      <li>The solid rock keeps its equator bulge. Rock takes thousands of years to reshape, much longer than our 40.</li>
+      <li>The small, quick give in the rock and the pull of the water's own weight are included as standard corrections.</li>
+    </ul>
+    <h3>What's left out</h3>
+    <ul>
+      <li>The day–night cycle, weather, winds and ice. They matter for living there, not for where the water ends up.</li>
+      <li>Fine detail: each dot stands for an area roughly 120 km across, so treat city numbers as estimates.</li>
+    </ul>
+    <h3>"The famous map" button</h3>
+    <p class="soft" style="margin:0">That's the widely shared map ("If the Earth Stood Still", Witold Fraczek, Esri, 2010). It answers a different question: a planet whose rock also loses its bulge. Switch it on and our simulation reproduces it. Switch back to see what really happens over decades.</p>
+  </div>
+  <div class="row"><a class="act main" href="https://www.youtube.com/@dotmatter"><span class="dot"></span>Watch episode 001</a><a class="act" href="/#log">Back to the lab log</a></div>
+</div></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <span>© 2026 Dotmatter. All rights reserved: name, logo, designs, videos and code.</span>
+  <span><a href="https://www.youtube.com/@dotmatter">YouTube</a> · <a href="/how-it-works/">How it works</a></span>
+</div></footer>
+
+<script src="data.js"></script>
+<script>
+(()=>{
+const D=window.DM_DATA, N=D.n;
+const bin=atob(D.h), H=new Int16Array(N);
+for(let i=0;i<N;i++){const lo=bin.charCodeAt(2*i),hi=bin.charCodeAt(2*i+1);H[i]=(hi<<8|lo)<<16>>16;}
+const X=new Float32Array(N),Y=new Float32Array(N),Z=new Float32Array(N),C2=new Float32Array(N);
+const GA=Math.PI*(1+Math.sqrt(5));
+for(let i=0;i<N;i++){const z=1-2*(i+.5)/N,r=Math.sqrt(1-z*z),lo=GA*(i+.5);X[i]=r*Math.cos(lo);Y[i]=r*Math.sin(lo);Z[i]=z;C2[i]=r*r;}
+const sched=y=>{const xs=[0,10,20,25,31,40],fs=[0,.004,.03,.033,.2,1];if(y<=0)return 0;if(y>=40)return 1;
+  for(let k=1;k<xs.length;k++)if(y<=xs[k]){const u=(y-xs[k-1])/(xs[k]-xs[k-1]);return fs[k-1]+u*(fs[k]-fs[k-1]);}return 1;};
+let mode='best';
+const surf=(c2,f)=>{const cs=D[mode+'_c'],x=f*100,k=Math.min(99,Math.floor(x)),c=cs[k]+(x-k)*(cs[k+1]-cs[k]);return -f*D[mode+'_full']*c2+c;};
+const mix=(a,b,t)=>`rgb(${a[0]+(b[0]-a[0])*t|0},${a[1]+(b[1]-a[1])*t|0},${a[2]+(b[2]-a[2])*t|0})`;
+const CREAM=[244,240,231],SHAL=[40,62,138],DEEP=[18,26,64],NS=[90,138,255],ND=[46,91,255],SAND='rgb(205,186,140)';
+// colour buckets for fast drawing
+const OCEAN=[],NEW=[],LANDC=[];for(let k=0;k<6;k++){OCEAN.push(mix(SHAL,DEEP,k/5));NEW.push(mix(NS,ND,k/5));LANDC.push(mix(CREAM.map(v=>v*.8),CREAM,k/5));}
+const cv=document.getElementById('g'),ctx=cv.getContext('2d');
+let W=0,R=0,dpr=1;
+function size(){dpr=Math.min(2,devicePixelRatio||1);const b=cv.getBoundingClientRect();W=Math.round(b.width*dpr);cv.width=cv.height=W;R=W*.46;}
+addEventListener('resize',()=>{size();draw();});size();
+let yaw=-0.3,pitch=0.55,f=0,year=0,dirty=true;
+const buckets=new Map();
+function draw(){
+  ctx.clearRect(0,0,W,W);
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),cx0=W/2,cy0=W/2;
+  buckets.clear();
+  const dotR=Math.max(1.1,R*0.0105);
+  for(let i=0;i<N;i++){
+    const x=X[i]*cy-Y[i]*sy, y1=X[i]*sy+Y[i]*cy;
+    const y=y1*cp-Z[i]*sp, z=y1*sp+Z[i]*cp; // y: depth (towards viewer when negative)
+    if(y>0.02)continue;
+    const d=surf(C2[i],f)-H[i], wet0=H[i]<0;
+    let col;
+    if(d>0){ if(wet0)col=OCEAN[Math.min(5,d/1000|0)]; else col=NEW[Math.min(5,d/500|0)]; }
+    else col= wet0?SAND:LANDC[Math.min(5,-d/600|0)];
+    let a=buckets.get(col);if(!a){a=[];buckets.set(col,a);} a.push(cx0+x*R,cy0-z*R,-y);
+  }
+  for(const [col,a] of buckets){ctx.fillStyle=col;ctx.beginPath();
+    for(let j=0;j<a.length;j+=3){const s=dotR*(.55+.45*a[j+2]);ctx.moveTo(a[j]+s,a[j+1]);ctx.arc(a[j],a[j+1],s,0,6.2832);} ctx.fill();}
+}
+// readouts
+const fmt=v=>Math.abs(Math.round(v/10)*10).toLocaleString('en-GB');
+const cityDepth=(lat,h,ff)=>{const c=Math.cos(lat*Math.PI/180);return surf(c*c,ff)-h;};
+function cityText(d){return d>0?`${fmt(d)} m under`:`${fmt(-d)} m above sea`;}
+function readouts(){
+  let land=0;for(let i=0;i<N;i++)if(surf(C2[i],f)-H[i]<=0)land++;
+  document.getElementById('land').textContent=Math.round(100*land/N)+'%';
+  const L=D.cities['London'],ld=cityDepth(L[0],L[2],f),el=document.getElementById('ldn');
+  el.textContent=cityText(ld);el.className=ld>0?'wet':'';
+  document.getElementById('yr').innerHTML=`Year ${Math.floor(year)}<small>spin ${Math.round(100*Math.sqrt(Math.max(0,1-f)))}%</small>`;
+}
+function cities(){
+  const box=document.getElementById('cities');box.innerHTML='';
+  for(const [n,v] of Object.entries(D.cities)){const d=cityDepth(v[0],v[2],1);
+    const r=document.createElement('div');r.innerHTML=`<span>${n}</span><b class="${d>0?'wet':''}" style="${d>0?'color:var(--cobalt-ink)':''}">${cityText(d)}</b>`;box.appendChild(r);}
+  document.getElementById('citynote').textContent=(mode==='best'?'Real Earth: ':'The famous map: ')+'depth of water over each city, or height above the new sea, at the end of the 40 years.';
+}
+const t=document.getElementById('t');
+function setYear(y){year=y;f=sched(y);t.value=y;readouts();dirty=true;}
+t.addEventListener('input',()=>{stop();setYear(+t.value);});
+let playing=false,last=0;
+const playBtn=document.getElementById('play'),playl=document.getElementById('playl');
+function stop(){playing=false;playl.textContent='Play the 40 years';}
+playBtn.addEventListener('click',()=>{if(playing){stop();return;} if(year>=40)setYear(0); playing=true;playl.textContent='Pause';last=performance.now();});
+function setMode(m){mode=m;document.getElementById('mReal').setAttribute('aria-pressed',m==='best');document.getElementById('mFam').setAttribute('aria-pressed',m==='famous');readouts();cities();dirty=true;}
+document.getElementById('mReal').onclick=()=>setMode('best');document.getElementById('mFam').onclick=()=>setMode('famous');
+// drag
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const s=3/cv.getBoundingClientRect().width;yaw=drag.yaw-(e.clientX-drag.x)*s;pitch=Math.max(-1.4,Math.min(1.4,drag.pitch+(e.clientY-drag.y)*s));dirty=true;});
+addEventListener('pointerup',()=>drag=null);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(now){
+  if(playing){const dt=Math.min(.1,(now-last)/1000);last=now;let y=year+dt*2.2;if(y>=40){y=40;stop();}setYear(y);}
+  if(!drag&&!reduce){yaw-=0.0016;dirty=true;}
+  if(dirty){draw();dirty=false;}
+  requestAnimationFrame(loop);
+}
+setYear(0);cities();draw();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
