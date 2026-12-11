@@ -40,12 +40,20 @@ input[type=range]{width:100%;accent-color:var(--cobalt);height:32px}
 .read{margin-top:22px;border-top:1px solid var(--line)}
 .read div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .read b{font-variant-numeric:tabular-nums;font-weight:600}
+.read div[hidden]{display:none}
 .read .wet{color:var(--cobalt-ink)}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--soft);margin-top:14px}
 .key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}
 .cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 28px;margin-top:18px;border-top:1px solid var(--line)}
 .cities div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
 .cities b{font-variant-numeric:tabular-nums;font-weight:600}
+.place{margin-top:6px}
+.pl{display:flex;gap:8px}
+.pl input{flex:1;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
+.pl input:focus{outline:2px solid var(--cobalt);outline-offset:1px}
+.pl button{min-height:46px;padding:0 18px;border-radius:999px;border:0;background:var(--cobalt);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.me{background:none;border:0;color:var(--soft);font:inherit;font-size:14px;padding:10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.msg{display:block;font-size:13px;color:var(--faint);min-height:1.2em}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,3vw,32px);margin-top:22px}
 .card h3{margin-top:0}
 .card ul{margin:0 0 1em;padding-left:1.2em;color:var(--soft)}
@@ -79,12 +87,22 @@ input[type=range]{width:100%;accent-color:var(--cobalt);height:32px}
         <button id="mFam" aria-pressed="false">The famous map</button>
       </div>
     </div>
+    <label for="spin">Or set the spin yourself: <b id="spinv" style="color:var(--ink)">100%</b> of today's</label>
+    <input id="spin" type="range" min="0" max="100" step="1" value="100" aria-describedby="spinnote">
+    <p class="soft" id="spinnote" style="font-size:13px;margin:0">100% is today's 24-hour day. At 50% a day lasts 48 hours. At 0% the Earth has stopped.</p>
+    <form class="place" id="place" autocomplete="off">
+      <label for="q">Where would you be?</label>
+      <div class="pl"><input id="q" type="search" placeholder="Type a town, city or postcode" enterkeyhint="search"><button type="submit">Find</button></div>
+      <button type="button" class="me" id="me">Use my location</button>
+      <span class="msg" id="pmsg" aria-live="polite"></span>
+    </form>
     <div class="key">
       <span><i style="background:#f4f0e7"></i>Land</span><span><i style="background:#28408a"></i>Ocean</span><span><i style="background:#5a8aff"></i>New sea</span><span><i style="background:#cdba8c"></i>Dry seabed</span>
     </div>
     <div class="read">
       <div><span>Earth's surface that's dry land</span><b id="land">29%</b></div>
       <div><span>London</span><b id="ldn">67 m above sea</b></div>
+      <div id="yourrow" hidden><span id="yourname">Your place</span><b id="yours"></b></div>
     </div>
   </div>
 </section>
@@ -111,7 +129,7 @@ input[type=range]{width:100%;accent-color:var(--cobalt);height:32px}
     <h3>What's left out</h3>
     <ul>
       <li>The day–night cycle, weather, winds and ice. They matter for living there, not for where the water ends up.</li>
-      <li>Fine detail: each dot stands for an area roughly 120 km across, so treat city numbers as estimates.</li>
+      <li>Fine detail: each dot stands for an area roughly 120 km across, so treat city numbers as estimates. For "Where would you be?" we use your place's own ground height (Open-Meteo) and find places with OpenStreetMap. Nothing you type is stored by us.</li>
     </ul>
     <h3>"The famous map" button</h3>
     <p class="soft" style="margin:0">That's the widely shared map ("If the Earth Stood Still", Witold Fraczek, Esri, 2010). It answers a different question: a planet whose rock also loses its bulge. Switch it on and our simulation reproduces it. Switch back to see what really happens over decades.</p>
@@ -146,7 +164,7 @@ const cv=document.getElementById('g'),ctx=cv.getContext('2d');
 let W=0,R=0,dpr=1;
 function size(){dpr=Math.min(2,devicePixelRatio||1);const b=cv.getBoundingClientRect();W=Math.round(b.width*dpr);cv.width=cv.height=W;R=W*.46;}
 addEventListener('resize',()=>{size();draw();});size();
-let yaw=-0.3,pitch=0.55,f=0,year=0,dirty=true;
+let yaw=-0.3,pitch=0.55,f=0,year=0,dirty=true,auto=true,pin=null,tween=null;
 const buckets=new Map();
 function draw(){
   ctx.clearRect(0,0,W,W);
@@ -165,6 +183,11 @@ function draw(){
   }
   for(const [col,a] of buckets){ctx.fillStyle=col;ctx.beginPath();
     for(let j=0;j<a.length;j+=3){const s=dotR*(.55+.45*a[j+2]);ctx.moveTo(a[j]+s,a[j+1]);ctx.arc(a[j],a[j+1],s,0,6.2832);} ctx.fill();}
+  if(pin){const la=pin.lat*Math.PI/180,lo=pin.lon*Math.PI/180,px=Math.cos(la)*Math.cos(lo),py=Math.cos(la)*Math.sin(lo),pz=Math.sin(la);
+    const x=px*cy-py*sy,y1=px*sy+py*cy,y=y1*cp-pz*sp,z=y1*sp+pz*cp;
+    if(y<0){const sx=cx0+x*R,syy=cy0-z*R,rr=Math.max(7,R*.035);
+      ctx.lineWidth=Math.max(2,R*.009);ctx.strokeStyle='#f4f0e7';ctx.beginPath();ctx.arc(sx,syy,rr,0,6.2832);ctx.stroke();
+      ctx.fillStyle='#f4f0e7';ctx.beginPath();ctx.arc(sx,syy,rr*.32,0,6.2832);ctx.fill();}}
 }
 // readouts
 const fmt=v=>Math.abs(Math.round(v/10)*10).toLocaleString('en-GB');
@@ -175,6 +198,8 @@ function readouts(){
   document.getElementById('land').textContent=Math.round(100*land/N)+'%';
   const L=D.cities['London'],ld=cityDepth(L[0],L[2],f),el=document.getElementById('ldn');
   el.textContent=cityText(ld);el.className=ld>0?'wet':'';
+  if(pin){const d=surf(Math.cos(pin.lat*Math.PI/180)**2,f)-pin.h,el2=document.getElementById('yours');el2.textContent=cityText(d);el2.style.color=d>0?'var(--cobalt-ink)':'';}
+  spinI.value=Math.round(100*Math.sqrt(Math.max(0,1-f)));document.getElementById('spinv').textContent=spinI.value+'%';
   document.getElementById('yr').innerHTML=`Year ${Math.floor(year)}<small>spin ${Math.round(100*Math.sqrt(Math.max(0,1-f)))}%</small>`;
 }
 function cities(){
@@ -183,7 +208,39 @@ function cities(){
     const r=document.createElement('div');r.innerHTML=`<span>${n}</span><b class="${d>0?'wet':''}" style="${d>0?'color:var(--cobalt-ink)':''}">${cityText(d)}</b>`;box.appendChild(r);}
   document.getElementById('citynote').textContent=(mode==='best'?'Real Earth: ':'The famous map: ')+'depth of water over each city, or height above the new sea, at the end of the 40 years.';
 }
-const t=document.getElementById('t');
+const t=document.getElementById('t'),spinI=document.getElementById('spin');
+const invSched=ff=>{const xs=[0,10,20,25,31,40],fs=[0,.004,.03,.033,.2,1];if(ff<=0)return 0;if(ff>=1)return 40;
+  for(let k=1;k<fs.length;k++)if(ff<=fs[k]){return xs[k-1]+(ff-fs[k-1])/(fs[k]-fs[k-1])*(xs[k]-xs[k-1]);}return 40;};
+spinI.addEventListener('input',()=>{stop();const sp=+spinI.value/100;f=1-sp*sp;year=invSched(f);t.value=year;readouts();dirty=true;});
+// your place
+const pmsg=document.getElementById('pmsg');
+async function placeAt(lat,lon,name){
+  pmsg.textContent='Checking the ground height there…';
+  let h=null;
+  try{const r=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}`);const j=await r.json();h=j.elevation&&j.elevation[0];}catch(e){}
+  if(h==null||!isFinite(h)){ // fall back to the nearest dots
+    const la=lat*Math.PI/180,lo=lon*Math.PI/180,px=Math.cos(la)*Math.cos(lo),py=Math.cos(la)*Math.sin(lo),pz=Math.sin(la);
+    let best=-2,bi=0;for(let i=0;i<N;i++){const d=X[i]*px+Y[i]*py+Z[i]*pz;if(d>best){best=d;bi=i;}}h=H[bi];}
+  pin={lat,lon,h};
+  document.getElementById('yourname').textContent=name.length>34?name.slice(0,33)+'…':name;
+  document.getElementById('yourrow').hidden=false;
+  pmsg.textContent=`Found ${name}. Ground height today: ${Math.round(h).toLocaleString('en-GB')} m.`;
+  auto=false;tween={y0:yaw,p0:pitch,y1:-Math.PI/2-lon*Math.PI/180,p1:Math.max(-1.3,Math.min(1.3,lat*Math.PI/180)),t0:performance.now()};
+  // take the short way round
+  while(tween.y1-tween.y0>Math.PI)tween.y1-=2*Math.PI;while(tween.y0-tween.y1>Math.PI)tween.y1+=2*Math.PI;
+  readouts();dirty=true;
+}
+document.getElementById('place').addEventListener('submit',async e=>{e.preventDefault();const q=document.getElementById('q').value.trim();if(!q)return;
+  pmsg.textContent='Searching…';
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();
+    if(!j.length){pmsg.textContent="Couldn't find that place. Try a nearby town or city.";return;}
+    placeAt(+j[0].lat,+j[0].lon,j[0].display_name.split(',').slice(0,2).join(',').trim());
+  }catch(err){pmsg.textContent="Search isn't working right now. Try again in a moment.";}
+});
+document.getElementById('me').addEventListener('click',()=>{if(!navigator.geolocation){pmsg.textContent='Your browser can\'t share your location.';return;}
+  pmsg.textContent='Asking your browser for your location…';
+  navigator.geolocation.getCurrentPosition(p=>placeAt(p.coords.latitude,p.coords.longitude,'Your location'),()=>{pmsg.textContent='Location not shared. Type your town instead.';},{maximumAge:600000,timeout:10000});
+});
 function setYear(y){year=y;f=sched(y);t.value=y;readouts();dirty=true;}
 t.addEventListener('input',()=>{stop();setYear(+t.value);});
 let playing=false,last=0;
@@ -194,13 +251,14 @@ function setMode(m){mode=m;document.getElementById('mReal').setAttribute('aria-p
 document.getElementById('mReal').onclick=()=>setMode('best');document.getElementById('mFam').onclick=()=>setMode('famous');
 // drag
 let drag=null;
-cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointerdown',e=>{tween=null;drag={x:e.clientX,y:e.clientY,yaw,pitch};cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const s=3/cv.getBoundingClientRect().width;yaw=drag.yaw-(e.clientX-drag.x)*s;pitch=Math.max(-1.4,Math.min(1.4,drag.pitch+(e.clientY-drag.y)*s));dirty=true;});
 addEventListener('pointerup',()=>drag=null);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function loop(now){
   if(playing){const dt=Math.min(.1,(now-last)/1000);last=now;let y=year+dt*2.2;if(y>=40){y=40;stop();}setYear(y);}
-  if(!drag&&!reduce){yaw-=0.0016;dirty=true;}
+  if(tween){const u=Math.min(1,(now-tween.t0)/1200),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;yaw=tween.y0+(tween.y1-tween.y0)*e;pitch=tween.p0+(tween.p1-tween.p0)*e;dirty=true;if(u>=1)tween=null;}
+  else if(!drag&&!reduce&&auto){yaw-=0.0016;dirty=true;}
   if(dirty){draw();dirty=false;}
   requestAnimationFrame(loop);
 }
