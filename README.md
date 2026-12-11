@@ -5,6 +5,5 @@ YouTube: https://www.youtube.com/@dotmatter
 
 Plain static HTML, CSS and JavaScript. No build step. Hosted free on GitHub Pages.
 
-## Licence
-- Code: PolyForm Noncommercial 1.0.0 (see LICENSE).
-- The Dotmatter name, logo, designs, images and videos are not covered by that licence: all rights reserved.
+## Copyright
+© 2026 Dotmatter. All rights reserved. No part of this repository may be copied, reused or adapted without written permission. See LICENSE.
