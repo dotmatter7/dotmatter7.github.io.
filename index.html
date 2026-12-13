@@ -78,7 +78,7 @@
 <script>
 {
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const CREAM='#f4f0e7',COB='#2e5bff',FAINT='rgba(244,240,231,.12)';
+const CREAM='#f4f0e7',COB='#345af0',FAINT='rgba(244,240,231,.12)';
 function fit(cv){const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*d;cv.height=h*d;const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return{g,w,h}}
 const live=[];function every(fn){live.push(fn)}
 let last=performance.now();function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;for(const f of live)f(dt);requestAnimationFrame(frame)}
