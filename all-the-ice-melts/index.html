@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melt the ice yourself · Dotmatter 004</title>
+<meta name="description" content="Raise or lower the sea around Great Britain, switch the ice's gravity on and off, and find the height where the sea reaches your own street. Built on Ordnance Survey height data.">
+<link rel="canonical" href="https://dotmatter.co.uk/all-the-ice-melts/">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f1118">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dotmatter">
+<meta property="og:title" content="Melt the ice yourself · Dotmatter 004">
+<meta property="og:description" content="At what height does the sea reach your front door? Drag the sea, switch gravity on, look up your street.">
+<meta property="og:url" content="https://dotmatter.co.uk/all-the-ice-melts/">
+<meta property="og:image" content="https://dotmatter.co.uk/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:start;padding-top:clamp(96px,11vw,132px);padding-bottom:clamp(36px,5vw,64px)}
+@media(max-width:860px){.lab{grid-template-columns:1fr}}
+.mapbox{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:660/1220;border-radius:14px;overflow:hidden;background:#0b0d14;border:1px solid var(--line)}
+.mapbox canvas{width:100%;height:100%;display:block;cursor:crosshair;image-rendering:auto}
+.hint{text-align:center;font-size:13px;color:var(--faint);margin-top:10px}
+.panel label{display:block;font-size:14px;color:var(--soft);margin:22px 0 6px}
+.lvl{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(44px,6vw,72px);line-height:1;font-variant-numeric:tabular-nums}
+.lvl small{font-size:.3em;color:var(--soft);font-weight:600;margin-left:.35em}
+input[type=range]{width:100%;accent-color:var(--cobalt);height:32px}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:-2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{font:inherit;font-size:13px;cursor:pointer;background:none;border:1px solid var(--line);color:var(--soft);padding:8px 12px;border-radius:999px}
+.chips button[aria-pressed=true]{color:var(--ink);border-color:var(--cobalt);background:var(--panel)}
+.tog{display:flex;align-items:center;gap:14px;margin-top:20px;font-size:15px}
+.tog button{width:58px;height:32px;border-radius:999px;border:0;background:#3a3f55;position:relative;cursor:pointer;flex:none}
+.tog button::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--ink);transition:left .2s}
+.tog button[aria-pressed=true]{background:var(--cobalt)}
+.tog button[aria-pressed=true]::after{left:30px}
+.tog button:disabled{opacity:.4;cursor:not-allowed}
+.read{margin-top:22px;border-top:1px solid var(--line)}
+.read div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.read b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.place{margin-top:28px}
+.pl{display:flex;gap:8px}
+.pl input{flex:1;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:16px;text-transform:uppercase}
+.pl input::placeholder{text-transform:none}
+.pl input:focus{outline:2px solid var(--cobalt);outline-offset:1px}
+.pl button{min-height:46px;padding:0 18px;border-radius:999px;border:0;background:var(--cobalt);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.me{background:none;border:0;color:var(--soft);font:inherit;font-size:14px;padding:10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.msg{display:block;font-size:13px;color:var(--faint);min-height:1.2em}
+.answer{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--cobalt);border-radius:12px;padding:18px 20px;margin-top:14px}
+.answer[hidden]{display:none}
+.answer .big{font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.answer p{margin:.5em 0 0;font-size:15px;color:var(--soft)}
+.answer button{margin-top:10px;font:inherit;font-size:14px;background:none;border:0;color:var(--cobalt-ink);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--soft);margin-top:14px;justify-content:center}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,3vw,32px);margin-top:22px}
+.card h3{margin-top:0}
+.card ul{margin:0 0 1em;padding-left:1.2em;color:var(--soft)}
+.card li{margin:4px 0}
+.foot{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--faint)}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+</style>
+</head>
+<body>
+<header class="top page-top"><div class="wrap">
+  <a class="wm" href="/" aria-label="Dotmatter home">d<i></i>tmatter</a>
+  <nav class="nav"><a href="/#log">Lab log</a><a class="opt" href="/#score">Your gut vs Physics</a><a href="/how-it-works/">How it works</a></nav>
+</div></header>
+<main>
+<section class="wrap lab">
+  <div>
+    <div class="mapbox"><canvas id="m" width="660" height="1220" aria-label="A map of Great Britain. Land is grey, and the sea floods in blue as you raise the level."></canvas></div>
+    <div class="key"><span><i style="background:#c9c4b8"></i>dry land</span><span><i style="background:#3d64ff"></i>flooded</span><span><i style="background:#d6b878"></i>land again (gravity or old coast)</span></div>
+    <p class="hint">Tap anywhere on the map to read that spot</p>
+  </div>
+  <div class="panel">
+    <p class="kicker">Experiment 004 · playable</p>
+    <h1 style="font-size:clamp(34px,4.6vw,56px)">Melt the ice yourself.</h1>
+    <p class="soft">Raise the sea, or drop it back to the last ice age. Every square kilometre of Great Britain is from Ordnance Survey height data, and water only gets in where it has a path from the coast.</p>
+    <div class="lvl" id="lvl" aria-live="polite">+0.0 m<small>around Britain</small></div>
+    <label for="g">How far the world's sea has risen or fallen</label>
+    <input id="g" type="range" min="-120" max="65.6" step="0.1" value="0">
+    <div class="ends"><span>−120 m · 20,000 years ago</span><span>+66 m · all the ice</span></div>
+    <div class="chips" id="chips">
+      <button data-v="-120">Ice age</button><button data-v="0" aria-pressed="true">Today</button><button data-v="0.32">Glaciers go</button><button data-v="7.74">+ Greenland</button><button data-v="13.74">+ West Antarctica</button><button data-v="65.64">All the ice</button>
+    </div>
+    <div class="tog"><button id="grav" aria-pressed="false" aria-label="Gravity of the ice"></button><span id="gl">Gravity off: the sea rises the same everywhere, like a bath.</span></div>
+    <div class="read">
+      <div><span>World average</span><b id="rg">+0.0 m</b></div>
+      <div><span>Around Britain</span><b id="rb">+0.0 m</b></div>
+      <div><span>Great Britain's land under water</span><b id="ra">0 km²</b></div>
+    </div>
+    <div class="place">
+      <label for="pc" style="margin-top:0">At what height does the sea reach your front door?</label>
+      <div class="pl"><input id="pc" placeholder="Your postcode, e.g. SW1A 1AA" autocomplete="postal-code"><button id="go">Look up</button></div>
+      <button class="me" id="loc">Use my location instead</button>
+      <span class="msg" id="msg">Great Britain only. Your postcode goes to postcodes.io to find the spot, and nowhere else.</span>
+      <div class="answer" id="ans" hidden></div>
+    </div>
+  </div>
+</section>
+<section class="wrap" style="padding-bottom:56px">
+  <div class="card">
+    <h3>What this model counts, and what it leaves out</h3>
+    <ul>
+      <li>Land ice only, in this order: mountain glaciers (0.32 m), Greenland (7.42 m), West Antarctica (6 m), East Antarctica (52 m). About 66 m in all.</li>
+      <li>Gravity on: Greenland's water barely reaches Britain (about a tenth of its share), while Antarctica's arrives in full. These are published ratios, so treat the result as an estimate.</li>
+      <li>Not counted: the sea expanding as it warms, the ground slowly springing back, and flood walls.</li>
+      <li>Below today's level we only have land heights, not the seabed, so the old land bridge (Doggerland) is drawn as an approximate outline.</li>
+      <li>The map is shown in 1 km squares; your street lookup uses 100 m squares.</li>
+    </ul>
+    <p class="soft" style="margin:0">Want help with real flood risk where you live? Check the official long-term flood risk service for <a href="https://www.gov.uk/check-long-term-flood-risk">England</a>, <a href="https://www.sepa.org.uk/environment/water/flooding/flood-maps/">Scotland</a> or <a href="https://naturalresources.wales/flooding/check-your-flood-risk-on-a-map-flood-risk-assessment-wales-map/">Wales</a>. This page is a thought experiment, not a forecast.</p>
+  </div>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><span>Contains OS data © Crown copyright and database right 2026. Postcode lookup by postcodes.io.</span><span>© 2026 Dotmatter · <a href="/">dotmatter.co.uk</a></span></div></footer>
+<script>
+(()=>{
+const W=700,H=1300,CW=660,CH=1220,N0=1220; // canvas shows easting 0-660 km, northing 0-1220 km
+const cv=document.getElementById('m'),cx=cv.getContext('2d'),img=cx.createImageData(CW,CH);
+let S=null,R=null,G=0,grav=false,pin=null;
+const $=id=>document.getElementById(id);
+// Doggerland, approximate (BNG km), after published reconstructions
+const DOG=[[340,580],[460,760],[610,780],[790,790],[930,790],[960,620],[960,470],[800,420],[690,320],[620,210],[470,150],[300,100],[150,60],[0,30],[30,-20],[260,30],[460,100],[540,160],[530,180],[530,190],[470,300],[400,370],[340,460]];
+const dogMask=new Uint8Array(CW*CH);
+(()=>{const c=document.createElement('canvas');c.width=CW;c.height=CH;const k=c.getContext('2d');k.beginPath();DOG.forEach(([e,n],i)=>{const x=e,y=N0-n;i?k.lineTo(x,y):k.moveTo(x,y)});k.closePath();k.fill();const d=k.getImageData(0,0,CW,CH).data;for(let i=0;i<CW*CH;i++)dogMask[i]=d[i*4+3]>127?1:0})();
+const local=g=>grav&&g>0?g-0.9*Math.min(Math.max(g-0.32,0),7.42):g;
+function globalFor(L){ // invert local(): smallest world rise that gives L around Britain
+  if(!grav)return L; if(L<=0.32)return L; const a=0.32+0.1*7.42; if(L<=a)return 0.32+(L-0.32)/0.1; return L+0.9*7.42}
+function draw(){
+  if(!S)return; const L=local(G),d=img.data,thr=L*2,dog=Math.max(0,Math.min(1,(-G-20)/40));
+  const Lg=grav?L:null,Lb=G>0&&grav?G:null; let wet=0;
+  for(let y=0;y<CH;y++){const n=N0-1-y;for(let x=0;x<CW;x++){const i=n*W+x,o=(y*CW+x)*4,c=S[i];let r,g,b;
+    if(c===255){ if(dog>0&&dogMask[y*CW+x]){r=11+(214-11)*dog*.85;g=13+(184-13)*dog*.85;b=20+(120-20)*dog*.85}else{r=11;g=13;b=20} }
+    else if(L>0&&c<=thr){r=61;g=100;b=255;wet++}
+    else{const v=Math.min(1,R[i]/90),s=0.72+0.28*v;r=201*s;g=196*s;b=184*s;
+      if(Lb!==null&&c<=Lb*2&&c>thr){r=214;g=184;b=120}}
+    d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255}}
+  cx.putImageData(img,0,0);
+  if(pin){cx.beginPath();cx.arc(pin[0],N0-pin[1],7,0,7);cx.fillStyle='#f4f0e7';cx.fill();cx.lineWidth=3;cx.strokeStyle='#0f1118';cx.stroke()}
+  const sg=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1)+' m';
+  $('lvl').innerHTML=sg(L)+'<small>around Britain</small>';$('rg').textContent=sg(G);$('rb').textContent=sg(L);
+  $('ra').textContent=(G<0?'0':wet.toLocaleString('en-GB'))+' km²'+(G<0?' (Britain grows)':'');
+  $('grav').disabled=G<=0;
+  $('gl').textContent=G<=0?'Gravity only matters while ice is melting: pick a rise above 0.':grav?'Gravity on: Greenland’s pull lets go, so its water flows away from Britain. Gold is the land it gives back.':'Gravity off: the sea rises the same everywhere, like a bath.';
+  document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.v-G)<0.05))
+}
+function setG(v){G=Math.max(-120,Math.min(65.64,+v));$('g').value=G;draw()}
+$('g').addEventListener('input',e=>setG(e.target.value));
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setG(b.dataset.v)});
+$('grav').addEventListener('click',()=>{grav=!grav;$('grav').setAttribute('aria-pressed',grav);draw();if(last)answer(last)});
+fetch('map.bin').then(r=>r.arrayBuffer()).then(b=>{const a=new Uint8Array(b);S=a.subarray(0,W*H);R=a.subarray(W*H);draw()});
+// ---- look-ups
+let last=null;
+const store=g=>g<=0.32?'the mountain glaciers':g<=7.74?'Greenland':g<=13.74?'West Antarctica':g<=65.64?'East Antarctica':null;
+function answer(p){last=p;const a=$('ans');a.hidden=false;
+  if(p.code===255){a.innerHTML='<div class="big">Already sea</div><p>That spot is at or below today’s sea level in our 100 m map, or just offshore. Try a spot a little inland.</p>';return}
+  if(p.code===254){a.innerHTML='<div class="big">Never</div><p>'+p.name+' is high enough that even all the ice on Earth melting wouldn’t bring the sea to it. You’d end up living near the new coast, though.</p><button id="show">Show me all the ice melted</button>';$('show').onclick=()=>setG(65.64);return}
+  const L=p.code/2,g=globalFor(L),st=store(g);
+  a.innerHTML='<div class="big">'+(L<0.25?'under 0.5 m':'+'+L.toFixed(1)+' m')+'</div><p>The sea reaches '+p.name+' once it rises about '+L.toFixed(1)+' m around Britain'+(grav?', which needs the world average to rise about '+g.toFixed(1)+' m (gravity on).':'.')+' '+(st?'In this model that happens while '+st+' '+(st==='the mountain glaciers'?'melt':'melts')+'.':'Even all the ice isn’t enough with gravity on.')+(L<3?' Low-lying places like this already rely on sea defences.':'')+'</p><button id="show">Show me that sea level</button>';
+  $('show').onclick=()=>setG(st?Math.min(65.64,g+0.05):65.64)}
+async function tile(e,n){const tx=Math.floor(e/10000),ty=Math.floor(n/10000);try{const r=await fetch('t/'+tx+'_'+ty+'.bin');if(!r.ok)return 255;const a=new Uint8Array(await r.arrayBuffer());return a[Math.floor((n%10000)/100)*100+Math.floor((e%10000)/100)]}catch(_){return 255}}
+async function lookE(e,n,name){if(e<0||n<0||e>=700000||n>=1300000){$('msg').textContent='That spot is outside Great Britain.';return}
+  pin=[e/1000,n/1000];const code=await tile(e,n);answer({code,name});draw();$('msg').textContent=''}
+async function byPostcode(){const q=$('pc').value.trim();if(!q)return;$('msg').textContent='Looking up…';
+  try{const r=await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(q));const j=await r.json();
+    if(j.status!==200||!j.result||j.result.eastings==null){$('msg').textContent='We couldn’t find that postcode in Great Britain.';return}
+    lookE(j.result.eastings,j.result.northings,j.result.postcode)}catch(_){$('msg').textContent='The postcode service didn’t answer. Try again, or tap the map.'}}
+$('go').onclick=byPostcode;$('pc').addEventListener('keydown',e=>{if(e.key==='Enter')byPostcode()});
+$('loc').onclick=()=>{if(!navigator.geolocation){$('msg').textContent='Your browser can’t share a location.';return}
+  $('msg').textContent='Finding you…';navigator.geolocation.getCurrentPosition(async p=>{
+    try{const r=await fetch('https://api.postcodes.io/postcodes?lon='+p.coords.longitude+'&lat='+p.coords.latitude+'&limit=1');const j=await r.json();
+      if(!j.result||!j.result.length){$('msg').textContent='That doesn’t look like Great Britain.';return}
+      const x=j.result[0];lookE(x.eastings,x.northings,'your nearest postcode ('+x.postcode+')')}catch(_){$('msg').textContent='The postcode service didn’t answer.'}},
+    ()=>{$('msg').textContent='Location wasn’t shared. You can type a postcode instead.'})};
+cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*CW,y=(e.clientY-b.top)/b.height*CH;
+  lookE(Math.round(x*1000),Math.round((N0-y)*1000),'this spot')});
+})();
+</script>
+</body>
+</html>
