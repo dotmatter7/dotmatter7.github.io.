@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dotmatter · Ask what if. Then run the physics.</title>
-<meta name="description" content="What if Earth stopped spinning? What if you fell through a tunnel to the other side? Dotmatter answers big what-ifs with real physics simulations you can play yourself.">
+<meta name="description" content="What if Earth stopped spinning? What if you fell through a tunnel to the other side? What is left of Britain if all the ice melts? Dotmatter answers big what-ifs with real physics simulations you can play yourself.">
 <link rel="canonical" href="https://dotmatter.co.uk/">
 <link rel="icon" href="/icon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -49,6 +49,7 @@
     <li><span class="n">001</span><div><h3><a href="/earth-stops-spinning/">What if Earth stopped spinning?</a></h3><p>Everyone talks about the winds. We simulated the oceans.</p><span class="st">Out now · <a href="/earth-stops-spinning/">Play it yourself</a> · <a href="https://youtu.be/_Tnc2bc-yy0">Watch</a></span></div><canvas id="m1" aria-label="A globe of dots whose oceans drain towards the poles"></canvas></li>
     <li><span class="n">002</span><div><h3>A tunnel through the Earth</h3><p>Jump in at one end. How long until you come out the other?</p><span class="st">Coming soon</span></div><canvas id="m2" aria-label="A ball falling back and forth through a tunnel in a planet"></canvas></li>
     <li><span class="n">003</span><div><h3>The "deadly" penny drop</h3><p>A coin and a bowling ball from 300 metres up. Which one should you fear?</p><span class="st">Coming soon</span></div><canvas id="m3" aria-label="A penny and a bowling ball falling side by side from a great height"></canvas></li>
+    <li><span class="n">004</span><div><h3>What's left of Britain if all the ice melts?</h3><p>Every map says the sea rises 66 metres. Ice has gravity, and that changes the answer.</p><span class="st">Coming soon</span></div><canvas id="m4" aria-label="A cross-section of land made of dots as the sea rises and falls over it"></canvas></li>
   </ol>
 </div></section>
 
@@ -154,6 +155,21 @@ function draw(dt){const g=S.g;g.clearRect(0,0,S.w,S.h);const top=8,bot=S.h-8,Y=m
   g.fillStyle=CREAM;g.beginPath();g.arc(xa,Y(a.y)-3,3,0,7);g.fill();g.beginPath();g.arc(xb,Y(b.y)-6,6,0,7);g.fill()}
 S=fit(cv);reset();new ResizeObserver(()=>{S=fit(cv);draw(0)}).observe(cv);
 if(reduce){a.y=300;b.y=300;draw(0)}else every(draw);
+}
+
+// 004: a cross-section of Britain in dots, lowland valley to hills. The sea rises and falls; drowned land fades.
+{
+const cv=document.getElementById('m4');let S,t=0;
+const H=u=>Math.max(0,Math.min(.92,.06+.78*Math.pow(u,1.6)-.16*Math.exp(-Math.pow((u-.42)/.1,2))+.06*Math.sin(u*23)*u+.1*Math.exp(-Math.pow((u-.2)/.06,2))));
+function draw(dt){const g=S.g;t+=dt;g.clearRect(0,0,S.w,S.h);const bot=S.h-6,top=10,sp=5.5,lvl=.08+.34*(.5-.5*Math.cos(t*.7));
+  const wy=bot-lvl*(bot-top);
+  for(let x=sp/2;x<S.w;x+=sp){const yt=bot-H(x/S.w)*(bot-top);
+    for(let y=bot;y>=Math.min(yt,wy)-.01;y-=sp){const land=y>=yt,wet=y>wy;
+      if(land){g.fillStyle=wet?'rgba(244,240,231,.22)':CREAM;g.beginPath();g.arc(x,y,wet?1.1:1.5,0,7);g.fill()}
+      else if(wet){g.fillStyle='rgba(140,170,255,.28)';g.beginPath();g.arc(x,y,1,0,7);g.fill()}}}
+  g.strokeStyle='rgba(140,170,255,.7)';g.lineWidth=1;g.beginPath();g.moveTo(0,wy+.5);g.lineTo(S.w,wy+.5);g.stroke()}
+S=fit(cv);new ResizeObserver(()=>{S=fit(cv);draw(0)}).observe(cv);
+if(reduce){t=2.2;draw(0)}else every(draw);
 }
 
 if(!reduce)requestAnimationFrame(frame);
