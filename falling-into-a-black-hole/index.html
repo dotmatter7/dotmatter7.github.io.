@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fall into any black hole · Dotmatter 005</title>
+<meta name="description" content="Pick any black hole, from a few Suns to bigger than M87*, set your height and how tough you are, and find out where you'd come apart, if you come apart at all.">
+<link rel="canonical" href="https://dotmatter.co.uk/falling-into-a-black-hole/">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f1118">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dotmatter">
+<meta property="og:title" content="Fall into any black hole · Dotmatter 005">
+<meta property="og:description" content="Small black holes tear you apart from a country away. Giant ones let you fall in feeling fine. Try your own fall.">
+<meta property="og:url" content="https://dotmatter.co.uk/falling-into-a-black-hole/">
+<meta property="og:image" content="https://dotmatter.co.uk/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:start;padding-top:clamp(96px,11vw,132px);padding-bottom:clamp(36px,5vw,64px)}
+@media(max-width:860px){.lab{grid-template-columns:1fr}}
+.stage{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#05070f;border:1px solid var(--line)}
+.stage canvas{width:100%;height:100%;display:block}
+.hud{position:absolute;left:14px;top:12px;font-size:12px;color:#aab0c8;line-height:1.5;font-variant-numeric:tabular-nums;pointer-events:none}
+.hud b{display:block;color:#f4f0e7;font-size:17px;font-weight:600}
+.play{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.play button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 20px;background:var(--cobalt);color:#fff}
+.play button.ghost{background:none;border:1px solid var(--line);color:var(--soft)}
+.hint{text-align:center;font-size:13px;color:var(--faint);margin-top:8px}
+.panel label{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin:22px 0 4px}
+.panel label b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--cobalt);height:32px}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:-2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{font:inherit;font-size:13px;cursor:pointer;background:none;border:1px solid var(--line);color:var(--soft);padding:8px 12px;border-radius:999px}
+.chips button[aria-pressed=true]{color:var(--ink);border-color:var(--cobalt);background:var(--panel)}
+.verdict{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--cobalt);border-radius:12px;padding:18px 20px;margin-top:22px}
+.verdict .big{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(26px,3.4vw,38px);font-weight:800;line-height:1.08}
+.verdict p{margin:.5em 0 0;font-size:15px;color:var(--soft)}
+.verdict.torn{border-left-color:#ff5c54}.verdict.safe{border-left-color:#62debe}
+.read{margin-top:18px;border-top:1px solid var(--line)}
+.read div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.read b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+</style>
+</head>
+<body>
+<header class="top page-top"><div class="wrap">
+  <a class="wm" href="/" aria-label="Dotmatter home">d<i></i>tmatter</a>
+  <nav class="nav"><a href="/#log">Lab log</a><a class="opt" href="/#score">Your gut vs Physics</a><a href="/how-it-works/">How it works</a></nav>
+</div></header>
+<main>
+<section class="wrap lab">
+  <div>
+    <div class="stage"><canvas id="c" width="800" height="1000" aria-label="A dot person falling toward a black hole. Starlight bends around the black hole, and the person stretches as the pull on their feet grows."></canvas>
+      <div class="hud" id="hud"></div></div>
+    <div class="play"><button id="pl">Fall in</button><button class="ghost" id="rs">Reset</button></div>
+    <p class="hint">The fall is shown slowed down so you can see it.</p>
+  </div>
+  <div class="panel">
+    <p class="kicker">Experiment 005 · playable</p>
+    <h1 style="font-size:clamp(34px,4.6vw,56px)">Fall into any black hole.</h1>
+    <p class="soft">Pick a black hole, set how tall you are and how much stretch your body can take, then let go from far away.</p>
+    <label for="m">Mass of the black hole <b id="mv"></b></label>
+    <input id="m" type="range" min="0.5" max="11" step="0.01" value="1.322">
+    <div class="ends"><span>3 Suns</span><span>100 billion Suns</span></div>
+    <div class="chips" id="chips">
+      <button data-m="9.6">Gaia BH1 · nearest known</button><button data-m="21" aria-pressed="true">Cygnus X-1</button><button data-m="33">Gaia BH3</button><button data-m="4.3e6">Sagittarius A*</button><button data-m="6.5e9">M87*</button><button data-m="4e10">TON 618 (about)</button>
+    </div>
+    <label for="h">Your height <b id="hv"></b></label>
+    <input id="h" type="range" min="0.5" max="2.3" step="0.01" value="1.8">
+    <label for="a">How tough you are: the stretch that tears you apart <b id="av"></b></label>
+    <input id="a" type="range" min="0.5" max="4" step="0.01" value="2">
+    <div class="ends"><span>3 g</span><span>10,000 g</span></div>
+    <div class="verdict" id="vd" aria-live="polite"></div>
+    <div class="read">
+      <div><span>Event horizon (the edge), across</span><b id="r1"></b></div>
+      <div><span>You first feel it (feet pulled 1 g harder than head)</span><b id="r2"></b></div>
+      <div><span>You come apart</span><b id="r3"></b></div>
+      <div><span>From the first tug at your ankles to the end</span><b id="r4"></b></div>
+      <div><span>From the edge to the centre</span><b id="r5"></b></div>
+    </div>
+  </div>
+</section>
+<section class="wrap" style="padding-bottom:56px">
+  <div class="card">
+    <h3>What this model counts, and what it leaves out</h3>
+    <ul>
+      <li>Non-spinning black holes, and nothing but gravity: no hot gas around them, and no spaceship. You let go from rest, a long way out.</li>
+      <li>The stretch is the difference between the pull on your feet and on your head, 2GML/r³. For a straight fall into a non-spinning black hole this is exact, inside the edge as well as outside.</li>
+      <li>Nobody knows exactly how much stretch a body can take; that's why it's a slider. Because the stretch climbs so fast, 10 times tougher only gets you about half as close.</li>
+      <li>Time from the first tug to the end is 2/3 × the square root of (your height ÷ 1 g). The black hole's mass cancels out, so it's the same for every black hole.</li>
+      <li>What happens at the very centre is unknown: our best theory of gravity stops working there.</li>
+    </ul>
+    <p class="soft" style="margin:0">Masses: Cygnus X-1 21 Suns (Miller-Jones et al., Science 2021); Sagittarius A* about 4.3 million (GRAVITY, EHT 2022); M87* 6.5 billion (EHT 2019); Gaia BH1 9.6 and Gaia BH3 33 (Gaia collaboration); TON 618 is an estimate of about 40 billion. ▶ <a href="https://www.youtube.com/@dotmatter">Watch the episode on YouTube</a></p>
+  </div>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><span>A thought experiment, run with real physics.</span><span>© 2026 Dotmatter · <a href="/">dotmatter.co.uk</a></span></div></footer>
+<script>
+(()=>{
+const G=6.674e-11,c=2.998e8,MS=1.989e30,g0=9.81;
+const $=id=>document.getElementById(id);
+const cv=$('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+let M=21,L=1.8,A=100;
+const rs=M=>2*G*M*MS/c/c;                          // metres
+const rAt=(M,a,L)=>Math.cbrt(2*G*M*MS*L/(a*g0));    // metres
+const tide=(M,r,L)=>2*G*M*MS*L/(r*r*r)/g0;
+const tau=(M,r)=>2/3*Math.pow(r,1.5)/Math.sqrt(2*G*M*MS); // proper time to centre from r, falling from rest far away
+function km(m){const k=m/1e3;if(k>=1e9)return (k/1.496e8).toFixed(0)+' × Earth–Sun';if(k>=1e6)return (k/1e6).toFixed(k>=1e8?0:1)+' million km';if(k>=100)return Math.round(k).toLocaleString('en-GB')+' km';return k.toFixed(k>=10?0:1)+' km'}
+function dur(s){if(s<1)return s.toFixed(2)+' s';if(s<120)return Math.round(s)+' s';if(s<7200)return Math.round(s/60)+' minutes';if(s<172800)return (s/3600).toFixed(1)+' hours';if(s<6e7)return Math.round(s/86400)+' days';return (s/3.15e7).toFixed(0)+' years'}
+function suns(M){if(M>=1e9)return (M/1e9).toFixed(M>=1e10?0:1)+' billion Suns';if(M>=1e6)return (M/1e6).toFixed(M>=1e7?0:1)+' million Suns';return Math.round(M).toLocaleString('en-GB')+' Suns'}
+// stars
+const S=[];for(let i=0;i<1400;i++){const m=Math.pow(Math.random(),4);S.push([(Math.random()-.5)*2.6,(Math.random()-.5)*2.6,.5+2*m,.25+.75*m])}
+// dot person (metres, feet at 0)
+const P=[];(()=>{const parts=[[0,1.64,.1,.12,.08],[0,1.18,.19,.28,.26],[-.27,1.17,.05,.27,.07],[.27,1.17,.05,.27,.07],[-.1,.47,.075,.44,.22],[.1,.47,.075,.44,.22]];
+ for(const [cx,cy,rx,ry,w] of parts){const n=Math.round(1400*w/.92);for(let i=0;i<n;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random());P.push([cx+rx*r*Math.cos(a),cy+ry*r*Math.sin(a),Math.random()])}}})();
+let playing=false,u=0,last=0;
+function state(u){ // u 0..1 along the fall, log distance from 1e4 x the 1 g radius (or the edge) down to the centre region
+  const R=rs(M),r1=rAt(M,1,L),start=Math.max(r1,R)*60,end=Math.min(R*0.02,rAt(M,A,L)*0.3);
+  return Math.exp(Math.log(start)+(Math.log(end)-Math.log(start))*u)}
+function draw(){
+  const R=rs(M),r=state(u),g=tide(M,r,L),inside=r<R;
+  x.fillStyle='#05070f';x.fillRect(0,0,W,H);
+  // the black hole below; its angular size grows as you approach
+  const sh=Math.min(2.6*R/r*H*.9,H*2.2),th=Math.max(Math.sqrt(2*R/r)*H*.9,sh*1.3),cx=W/2,cy=H*1.02+sh*.25-(inside?sh*.9*Math.min(1,(R-r)/R*3):0);
+  for(const s of S){const bx=s[0]*W,by=s[1]*H*1.2;const b=Math.hypot(bx,by)+.01;
+    for(const sg of [1,-1]){const t=(b+sg*Math.sqrt(b*b+4*th*th))/2;if(Math.abs(t)<sh*1.02)continue;
+      const X=cx+bx/b*t,Y=cy+by/b*t;if(X<0||X>W||Y<0||Y>H)continue;const uu=b/th,mu=(uu*uu+2)/(2*uu*Math.sqrt(uu*uu+4))+sg*.5;if(mu<.03)continue;
+      x.globalAlpha=Math.min(1,s[3]*Math.min(mu,2));x.fillStyle='#f4f0e7';x.beginPath();x.arc(X,Y,s[2]*Math.min(Math.sqrt(mu),2),0,7);x.fill()}}
+  x.globalAlpha=1;const gr=x.createRadialGradient(cx,cy,sh*.98,cx,cy,sh*1.12);gr.addColorStop(0,'rgba(200,196,255,.9)');gr.addColorStop(1,'rgba(200,196,255,0)');
+  x.fillStyle=gr;x.beginPath();x.arc(cx,cy,sh*1.12,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.arc(cx,cy,sh,0,7);x.fill();
+  // the person
+  const torn=g>=A,k=torn?Math.min(1,Math.log10(g/A)/1.2):0;
+  const st=1+.8*Math.pow(Math.min(Math.max(Math.log10(Math.max(g,1e-9)/.05),0),3.3)/3.3,1.6);
+  const sc=210/L*Math.min(L,2)/1.8, mid=H*.42;
+  for(const p of P){let px=p[0]/Math.sqrt(st),py=(p[1]-L/2*(1.8/L))*st*(L/1.8);
+    if(k>0){py-=k*(1+p[2]*3)*3*(1.9-p[1]);px*=1-.85*k}
+    const glow=g>.1?Math.min(1,Math.log10(g)+1)*Math.max(0,(.45-p[1])/.45):0;
+    x.fillStyle=glow>0?`rgb(${244+11*glow|0},${240-18*glow|0},${231-81*glow|0})`:'#f4f0e7';
+    x.fillRect(cx+px*sc-1.2,mid-py*sc-1.2,2.4,2.4)}
+  const tl=tau(M,r);
+  $('hud').innerHTML=`<span>DISTANCE FROM CENTRE</span><b>${km(r)}${inside?' · inside':''}</b><span>STRETCH ON YOUR BODY</span><b style="color:${g>=A?'#ff5c54':g>=1?'#ffde96':'#f4f0e7'}">${g<.01?g.toExponential(1):g<1000?g.toPrecision(2):Math.round(g).toLocaleString('en-GB')} g</b><span>TIME LEFT TO THE CENTRE</span><b>${dur(tl)}</b>`;
+}
+function readouts(){
+  const R=rs(M),r1=rAt(M,1,L),ra=rAt(M,A,L);
+  $('mv').textContent=suns(M);$('hv').textContent=L.toFixed(2)+' m';$('av').textContent=Math.round(A).toLocaleString('en-GB')+' g';
+  $('r1').textContent=km(2*R);
+  $('r2').textContent=km(r1)+(r1<R?' · inside the edge':' from the centre');
+  $('r3').textContent=ra>R?km(ra)+' from the centre':'only inside the edge';
+  $('r4').textContent=dur(2/3*Math.sqrt(L/g0))+' · every black hole';
+  $('r5').textContent=dur(4/3*G*M*MS/c**3);
+  const vd=$('vd');
+  if(ra>R){vd.className='verdict torn';vd.innerHTML=`<div class="big">You come apart ${km(ra-R)} above the edge.</div><p>You never reach the horizon in one piece. What crosses it is a thin stream of dots.</p>`}
+  else{vd.className='verdict safe';vd.innerHTML=`<div class="big">You cross the edge in one piece.</div><p>The stretch as you cross is ${tide(M,R,L)<.01?'about '+tide(M,R,L).toExponential(0)+' g':tide(M,R,L).toFixed(2)+' g'}. You keep falling for ${dur(4/3*G*M*MS/c**3)} before the end.</p>`}
+  draw();
+}
+function setM(m){M=m;$('m').value=Math.log10(m);document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.m-m)/m<1e-6));u=0;readouts()}
+$('m').oninput=e=>{M=Math.pow(10,+e.target.value);document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed','false'));u=0;readouts()};
+$('h').oninput=e=>{L=+e.target.value;readouts()};
+$('a').oninput=e=>{A=Math.pow(10,+e.target.value);readouts()};
+document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>setM(+b.dataset.m));
+function loop(t){if(!playing)return;const dt=Math.min(.05,(t-last)/1000);last=t;u=Math.min(1,u+dt/9);draw();if(u>=1){playing=false;$('pl').textContent='Fall again'}else requestAnimationFrame(loop)}
+$('pl').onclick=()=>{if(u>=1)u=0;playing=!playing;$('pl').textContent=playing?'Pause':'Fall in';if(playing){last=performance.now();requestAnimationFrame(loop)}};
+$('rs').onclick=()=>{playing=false;u=0;$('pl').textContent='Fall in';draw()};
+const q=new URLSearchParams(location.search);if(q.get('m'))setM(+q.get('m'));else readouts();
+})();
+</script>
+</body>
+</html>
