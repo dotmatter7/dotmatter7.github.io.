@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dotmatter · Ask what if. Then run the physics.</title>
-<meta name="description" content="What if Earth stopped spinning? What if you fell through a tunnel to the other side? What is left of Britain if all the ice melts? Dotmatter answers big what-ifs with real physics simulations you can play yourself.">
+<meta name="description" content="What if Earth stopped spinning? What if you fell through a tunnel to the other side? What is left of Britain if all the ice melts? Which black hole should you fall into? Dotmatter answers big what-ifs with real physics simulations you can play yourself.">
 <link rel="canonical" href="https://dotmatter.co.uk/">
 <link rel="icon" href="/icon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -50,6 +50,7 @@
     <li><span class="n">002</span><div><h3>A tunnel through the Earth</h3><p>Jump in at one end. How long until you come out the other?</p><span class="st">Coming soon</span></div><canvas id="m2" aria-label="A ball falling back and forth through a tunnel in a planet"></canvas></li>
     <li><span class="n">003</span><div><h3>The "deadly" penny drop</h3><p>A coin and a bowling ball from 300 metres up. Which one should you fear?</p><span class="st">Coming soon</span></div><canvas id="m3" aria-label="A penny and a bowling ball falling side by side from a great height"></canvas></li>
     <li><span class="n">004</span><div><h3>What's left of Britain if all the ice melts?</h3><p>Every map says the sea rises 66 metres. Ice has gravity, and that changes the answer.</p><span class="st">Coming soon</span></div><canvas id="m4" aria-label="A cross-section of land made of dots as the sea rises and falls over it"></canvas></li>
+    <li><span class="n">005</span><div><h3>Which black hole should you fall into?</h3><p>A small one, or one bigger than the solar system? The answer sounds backwards.</p><span class="st">Coming soon</span></div><canvas id="m5" aria-label="A column of dots stretching as it falls toward a black hole while the stars around it bend into a ring"></canvas></li>
   </ol>
 </div></section>
 
@@ -170,6 +171,22 @@ function draw(dt){const g=S.g;t+=dt;g.clearRect(0,0,S.w,S.h);const bot=S.h-6,top
   g.strokeStyle='rgba(140,170,255,.7)';g.lineWidth=1;g.beginPath();g.moveTo(0,wy+.5);g.lineTo(S.w,wy+.5);g.stroke()}
 S=fit(cv);new ResizeObserver(()=>{S=fit(cv);draw(0)}).observe(cv);
 if(reduce){t=2.2;draw(0)}else every(draw);
+}
+
+// 005: stars bending around a black hole while a dot person falls in and stretches.
+{
+const cv=document.getElementById('m5');let S,t=0,st=[];
+function setup(){S=fit(cv);st=[];for(let i=0;i<260;i++)st.push({a:Math.random()*6.283,r:.12+Math.random()*.9,s:Math.random()})}
+function draw(dt){const g=S.g;t+=dt;g.clearRect(0,0,S.w,S.h);const cx=S.w*.62,cy=S.h*.5,R=Math.min(S.w,S.h)*.5,rs=R*.16;
+  for(const p of st){const b=p.r*R,rr=b+rs*rs*1.9/Math.max(b,rs*.7);const x=cx+Math.cos(p.a)*rr,y=cy+Math.sin(p.a)*rr*.9;
+    g.fillStyle=`rgba(244,240,231,${.25+.5*p.s})`;g.beginPath();g.arc(x,y,.6+p.s*.9,0,7);g.fill()}
+  g.strokeStyle='rgba(255,194,74,.55)';g.lineWidth=1.2;g.beginPath();g.arc(cx,cy,rs*1.45,0,7);g.stroke();
+  g.fillStyle='#05060a';g.beginPath();g.arc(cx,cy,rs*1.3,0,7);g.fill();
+  const u=(t*.22)%1,px=S.w*.08+(cx-rs*1.6-S.w*.08)*u,str=1+5*Math.pow(u,4),n=14;
+  for(let i=0;i<n;i++){const k=i/(n-1)-.5,x=px+k*12*str;const red=Math.min(1,Math.pow(u,3)*1.6);
+    g.fillStyle=`rgba(${244},${Math.round(240-160*red)},${Math.round(231-170*red)},${1-u*.6})`;g.beginPath();g.arc(x,cy+Math.sin(i*1.7)*1.2/str,1.5,0,7);g.fill()}}
+setup();new ResizeObserver(()=>{setup();draw(0)}).observe(cv);
+if(reduce){t=2;draw(0)}else every(draw);
 }
 
 if(!reduce)requestAnimationFrame(frame);
