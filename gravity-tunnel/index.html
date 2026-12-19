@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fall through the Earth · Dotmatter 002</title>
+<meta name="description" content="Pick any two places on Earth, dig a straight tunnel between them and drop yourself in. See how long the fall takes through the real Earth, layer by layer, against the textbook's 42 minutes.">
+<link rel="canonical" href="https://dotmatter.co.uk/gravity-tunnel/">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0f1118">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dotmatter">
+<meta property="og:title" content="Fall through the Earth · Dotmatter 002">
+<meta property="og:description" content="The textbook says every tunnel through the Earth takes 42 minutes. The real Earth disagrees. Dig your own and drop in.">
+<meta property="og:url" content="https://dotmatter.co.uk/gravity-tunnel/">
+<meta property="og:image" content="https://dotmatter.co.uk/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:start;padding-top:clamp(96px,11vw,132px);padding-bottom:clamp(36px,5vw,64px)}
+@media(max-width:860px){.lab{grid-template-columns:1fr}}
+.stage{position:relative;width:100%;max-width:580px;margin:0 auto;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#05070f;border:1px solid var(--line)}
+.stage canvas{width:100%;height:100%;display:block}
+.hud{position:absolute;left:14px;top:12px;font-size:12px;color:#aab0c8;line-height:1.5;font-variant-numeric:tabular-nums;pointer-events:none}
+.hud b{display:block;color:#f4f0e7;font-size:17px;font-weight:600}
+.hud2{left:auto;right:14px;text-align:right}
+.play{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.play button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 20px;background:var(--cobalt);color:#fff}
+.play button.ghost{background:none;border:1px solid var(--line);color:var(--soft)}
+.hint{text-align:center;font-size:13px;color:var(--faint);margin-top:8px}
+.panel label{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin:20px 0 6px}
+.panel label b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--cobalt);height:32px}
+.row{display:flex;gap:8px}
+.row input[type=text]{flex:1;min-width:0;font:inherit;font-size:15px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px}
+.row button{font:inherit;font-size:14px;cursor:pointer;background:none;border:1px solid var(--line);color:var(--soft);padding:0 14px;border-radius:10px;min-height:44px;white-space:nowrap}
+.msg{font-size:13px;color:var(--faint);min-height:1.2em;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{font:inherit;font-size:13px;cursor:pointer;background:none;border:1px solid var(--line);color:var(--soft);padding:8px 12px;border-radius:999px}
+.chips button[aria-pressed=true]{color:var(--ink);border-color:var(--cobalt);background:var(--panel)}
+.verdict{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--cobalt);border-radius:12px;padding:18px 20px;margin-top:22px}
+.verdict .big{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(26px,3.4vw,38px);font-weight:800;line-height:1.08}
+.verdict p{margin:.5em 0 0;font-size:15px;color:var(--soft)}
+.read{margin-top:18px;border-top:1px solid var(--line)}
+.read div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.read b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.key{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--faint);justify-content:center;margin-top:10px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<header class="top page-top"><div class="wrap">
+  <a class="wm" href="/" aria-label="Dotmatter home">d<i></i>tmatter</a>
+  <nav class="nav"><a href="/#log">Lab log</a><a class="opt" href="/#score">Your gut vs Physics</a><a href="/how-it-works/">How it works</a></nav>
+</div></header>
+<main>
+<section class="wrap lab">
+  <div>
+    <div class="stage"><canvas id="c" width="1000" height="1000" aria-label="A slice through the Earth made of dots, showing its layers, a straight tunnel between two places and a ball falling through it."></canvas>
+      <div class="hud" id="hud"></div><div class="hud hud2" id="hud2"></div></div>
+    <div class="play"><button id="pl">Drop in</button><button class="ghost" id="rs">Reset</button></div>
+    <div class="key"><span><i style="background:#ffd27a"></i>You, in the real Earth</span><span><i style="background:#8f96b4"></i>Textbook Earth (same density all through)</span></div>
+    <label for="sp" style="max-width:580px;margin:14px auto 0">Playback speed <b id="spv"></b></label>
+    <input id="sp" type="range" min="30" max="600" step="10" value="180" style="display:block;max-width:580px;margin:0 auto">
+  </div>
+  <div class="panel">
+    <p class="kicker">Experiment 002 · playable</p>
+    <h1 style="font-size:clamp(34px,4.6vw,56px)">Fall through the Earth.</h1>
+    <p class="soft">Pick any two places. We dig a straight tunnel between them, take out the air and the friction, stop the Earth spinning, and let you drop.</p>
+    <form id="fa" class="row" style="margin-top:18px"><input type="text" id="qa" placeholder="From: a town, city or country" aria-label="Start of the tunnel"><button type="submit">Set</button><button type="button" id="me">My location</button></form>
+    <div class="msg" id="ma"></div>
+    <form id="fb" class="row"><input type="text" id="qb" placeholder="To: another place" aria-label="End of the tunnel"><button type="submit">Set</button><button type="button" id="anti">Straight through</button></form>
+    <div class="msg" id="mb"></div>
+    <div class="chips" id="chips">
+      <button data-b="Paris">London → Paris</button><button data-b="New York">London → New York</button><button data-b="Sydney">London → Sydney</button><button data-b="anti" aria-pressed="true">London → straight through</button>
+    </div>
+    <label>Which planet <b id="plv"></b></label>
+    <div class="chips" id="worlds">
+      <button data-w="earth" aria-pressed="true">Earth, real layers</button><button data-w="moon">Moon</button><button data-w="mars">Mars</button><button data-w="granite">A ball of granite</button>
+    </div>
+    <div class="verdict" id="vd" aria-live="polite"></div>
+    <div class="read">
+      <div><span>Tunnel length</span><b id="r1"></b></div>
+      <div><span>Deepest point</span><b id="r2"></b></div>
+      <div><span>Top speed</span><b id="r3"></b></div>
+      <div><span>Trip time, real Earth</span><b id="r4"></b></div>
+      <div><span>Trip time, textbook Earth</span><b id="r5"></b></div>
+      <div><span>Strongest gravity on the way</span><b id="r6"></b></div>
+    </div>
+  </div>
+</section>
+<section class="wrap" style="padding-bottom:56px">
+  <div class="card">
+    <h3>What this model counts, and what it leaves out</h3>
+    <ul>
+      <li>The real Earth is PREM, the Preliminary Reference Earth Model (Dziewonski &amp; Anderson, 1981), built from earthquake waves: density by depth, then gravity by depth, then your motion along the tunnel, step by step.</li>
+      <li>The textbook Earth has the same mass, spread evenly. In it every straight tunnel takes 42 minutes and 10 seconds, however long it is.</li>
+      <li>No air (with air you'd stop speeding up at about 200 km/h and end up stuck in the middle), no friction, and the Earth isn't spinning.</li>
+      <li>The Moon, Mars and the granite ball use the even-density formula with each one's average density. Their size makes no difference to the time.</li>
+      <li>Nobody could build this: the centre is about 6,000°C at about 3.6 million times the air pressure you feel now. It's a thought experiment with real gravity.</li>
+    </ul>
+    <p class="soft" style="margin:0">Sources: P. W. Cooper, Am. J. Phys. 34, 68 (1966); A. R. Klotz, Am. J. Phys. 83, 231 (2015); Dziewonski &amp; Anderson, PEPI 25, 297 (1981). Place search by OpenStreetMap Nominatim. ▶ <a href="https://youtu.be/VbQpbj0yX8g">Watch the episode on YouTube</a></p>
+  </div>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><span>A thought experiment, run with real physics.</span><span>© 2026 Dotmatter · <a href="/">dotmatter.co.uk</a></span></div></footer>
+<script>
+(()=>{
+const G=6.674e-11,R=6371e3,$=id=>document.getElementById(id);
+// ---- PREM density (kg/m3) and gravity g(r) ----
+function rho(r){const x=r/R,k=r/1e3;
+  const L=[[1221.5,x=>13.0885-8.8381*x*x],[3480,x=>12.5815-1.2638*x-3.6426*x*x-5.5281*x**3],[5701,x=>7.9565-6.4761*x+5.5283*x*x-3.0807*x**3],
+  [5771,x=>5.3197-1.4836*x],[5971,x=>11.2494-8.0298*x],[6151,x=>7.1089-3.8045*x],[6346.6,x=>2.6910+0.6924*x],[6356,x=>2.9],[6368,x=>2.6],[6371.01,x=>1.02]];
+  for(const[t,f]of L)if(k<=t)return f(x)*1000;return 1020}
+const NG=4000,gT=new Float64Array(NG+1);(()=>{let M=0,prev=0;for(let i=1;i<=NG;i++){const r0=(i-1)/NG*R,r1=i/NG*R,rm=(r0+r1)/2;M+=4*Math.PI*rm*rm*rho(rm)*(r1-r0);gT[i]=G*M/(r1*r1)}gT[0]=0})();
+const gS=gT[NG];
+const gReal=r=>{const u=Math.min(r/R,1)*NG,i=Math.min(Math.floor(u),NG-1),f=u-i;return gT[i]*(1-f)+gT[i+1]*f};
+const WORLDS={earth:{name:'Earth',rho:5513,R:R},moon:{name:'Moon',rho:3344,R:1737.4e3},mars:{name:'Mars',rho:3934,R:3389.5e3},granite:{name:'granite',rho:2700,R:1000}};
+let world='earth';
+// ---- places ----
+let A={lat:51.5074,lon:-0.1278,name:'London'},B=null,anti=true;
+const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
+function sep(a,b){const s=Math.sin(rad(a.lat))*Math.sin(rad(b.lat))+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lon-a.lon));return Math.acos(Math.max(-1,Math.min(1,s)))}
+function antipode(a){return{lat:-a.lat,lon:((a.lon+360)%360)-180,name:'the point exactly opposite'}}
+// ---- motion along the chord: s from -h to +h, d = distance of the chord from the centre ----
+function fly(theta,gf,Rp){const d=Rp*Math.cos(theta/2),h=Rp*Math.sin(theta/2);if(h<1)return null;
+  let s=-h,v=0,t=0,dt=Math.max(0.02,Math.min(1,h/4000)),vmax=0,gmax=0;const T=[0],S=[s],V=[0];
+  const acc=s=>{const r=Math.hypot(d,s);return r>0?-gf(r)*s/r:0};
+  for(let n=0;n<400000;n++){const k1v=acc(s),k1s=v,k2v=acc(s+k1s*dt/2),k2s=v+k1v*dt/2,k3v=acc(s+k2s*dt/2),k3s=v+k2v*dt/2,k4v=acc(s+k3s*dt),k4s=v+k3v*dt;
+    const vn=v+(k1v+2*k2v+2*k3v+k4v)*dt/6,sn=s+(k1s+2*k2s+2*k3s+k4s)*dt/6;
+    if(t>1&&v>0&&vn<=0){const f=v/(v-vn);t+=dt*f;s=s+(sn-s)*f;v=0;T.push(t);S.push(s);V.push(0);break}
+    s=sn;v=vn;t+=dt;vmax=Math.max(vmax,Math.abs(v));gmax=Math.max(gmax,gf(Math.hypot(d,s)));if(n%4==0){T.push(t);S.push(s);V.push(v)}}
+  return{T,S,V,t,vmax,gmax,d,h}}
+let real,text,theta;
+function at(run,t){const T=run.T;if(t>=run.t)return[run.S[run.S.length-1],0];let lo=0,hi=T.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(T[m]<=t)lo=m;else hi=m}
+  const f=(t-T[lo])/(T[hi]-T[lo]||1);return[run.S[lo]+(run.S[hi]-run.S[lo])*f,run.V[lo]+(run.V[hi]-run.V[lo])*f]}
+const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s'};
+const kmf=m=>{const k=m/1e3;return k>=100?Math.round(k).toLocaleString('en-GB')+' km':k>=1?k.toFixed(1)+' km':Math.round(m)+' m'};
+function compute(){const Bp=anti?antipode(A):B;theta=sep(A,Bp);
+  if(world==='earth'){real=fly(theta,gReal,R);text=fly(theta,r=>gS*r/R,R)}
+  else{const w=WORLDS[world],g1=4/3*Math.PI*G*w.rho;real=null;text=fly(theta,r=>g1*r,w.R)}
+  tNow=0;playing=false;$('pl').textContent='Drop in';readouts();draw()}
+function readouts(){const Bp=anti?antipode(A):B,run=real||text,Rp=world==='earth'?R:WORLDS[world].R;
+  if(!run){$('vd').innerHTML='<div class="big">Pick two different places.</div>';return}
+  $('r1').textContent=world==='earth'?kmf(2*run.h):'—';$('r2').textContent=world==='earth'?kmf(Rp-run.d)+' down':'—';
+  $('r3').textContent=world==='earth'?Math.round(run.vmax*3.6).toLocaleString('en-GB')+' km/h':'—';
+  $('r4').textContent=real?mmss(real.t):'—';$('r5').textContent=mmss(text.t);
+  $('r6').textContent=real?'+'+Math.round((real.gmax/gS-1)*100)+'% on the surface pull':'—';
+  $('plv').textContent=WORLDS[world].name;
+  const to=anti?'the far side of the Earth':(Bp.name||'there');
+  if(world!=='earth'){$('vd').innerHTML=`<div class="big">${mmss(text.t)} through ${world==='granite'?'a ball of granite':'the '+WORLDS[world].name}.</div><p>Any tunnel, any size: with even density only the density sets the time. Denser worlds are faster.</p>`;return}
+  const dt=text.t-real.t;
+  $('vd').innerHTML=`<div class="big">${A.name} to ${to}: ${mmss(real.t)}.</div><p>${dt>5?`${mmss(dt)} faster than the textbook's 42 minutes. This tunnel dives towards the dense core, and the stronger pull flings you across.`:`Almost exactly the textbook's 42 minutes. A shallow tunnel never leaves the light rock near the top, where the real Earth and the textbook agree.`} You come out ${anti?'at the point exactly opposite '+A.name+(Math.abs(A.lat)<0.01?'':` (${Math.abs(-A.lat).toFixed(1)}°${-A.lat>=0?'N':'S'}, ${Math.abs((((A.lon+360)%360)-180)).toFixed(1)}°${(((A.lon+360)%360)-180)>=0?'E':'W'})`):'in '+Bp.name}, stop for a split second, and fall back in, forever.</p>`}
+// ---- drawing ----
+const cv=$('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height,CX=W/2,CY=H/2+20,RP=430;
+const dots=[];(()=>{for(let i=0;i<5200;i++){const r=Math.sqrt(Math.random()),a=Math.random()*2*Math.PI;dots.push([r,a,Math.random()])}})();
+function layerCol(r){const k=r*6371;if(k<1221.5)return[255,214,140];if(k<3480)return[240,150,80];if(k<5701)return[176,96,70];if(k<6346)return[130,80,70];return[200,190,170]}
+const LAY=[[6371,'#3a2f2b','crust'],[6346,'#5a3428','mantle'],[3480,'#8a4a22','liquid outer core'],[1221.5,'#b8742a','solid inner core']];
+function draw(){x.fillStyle='#05070f';x.fillRect(0,0,W,H);
+  if(world==='earth'){for(const[k,c]of LAY){x.fillStyle=c;x.globalAlpha=0.55;x.beginPath();x.arc(CX,CY,RP*k/6371,0,7);x.fill()}x.globalAlpha=1;
+    x.font='600 20px "Instrument Sans",sans-serif';x.textAlign='center';x.fillStyle='rgba(244,240,231,.55)';
+    x.fillText('mantle',CX,CY+RP*0.74);x.fillText('outer core',CX,CY+RP*0.40);x.fillText('inner core',CX,CY+RP*0.08)}
+  for(const[r,a,m]of dots){const c=world==='earth'?layerCol(r):[170,160,150];x.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${0.35+0.4*m})`;x.beginPath();x.arc(CX+RP*r*Math.cos(a),CY+RP*r*Math.sin(a),1.6,0,7);x.fill()}
+  x.strokeStyle='rgba(98,150,255,.8)';x.lineWidth=2;x.beginPath();x.arc(CX,CY,RP,0,7);x.stroke();
+  const run=real||text;if(!run)return;
+  // tunnel chord: symmetric about the vertical, entry on the left
+  const a0=-Math.PI/2-theta/2,a1=-Math.PI/2+theta/2;
+  const ex=CX+RP*Math.cos(a0),ey=CY+RP*Math.sin(a0),fx=CX+RP*Math.cos(a1),fy=CY+RP*Math.sin(a1);
+  x.strokeStyle='rgba(244,240,231,.85)';x.lineWidth=3;x.beginPath();x.moveTo(ex,ey);x.lineTo(fx,fy);x.stroke();
+  x.fillStyle='#f4f0e7';x.font='600 26px "Instrument Sans",sans-serif';x.textAlign='center';
+  const cl=v=>Math.max(110,Math.min(W-110,v));x.fillText(A.name,cl(ex),ey-24);x.fillText(anti?'the opposite side':(B&&B.name||''),cl(fx),fy-24);
+  const pos=s=>{const u=(s+run.h)/(2*run.h);return[ex+(fx-ex)*u,ey+(fy-ey)*u]};
+  const [st,vt]=at(text,tNow);const [gx,gy]=pos(st);x.fillStyle='#8f96b4';x.beginPath();x.arc(gx,gy,10,0,7);x.fill();
+  let s=st,v=vt;if(real){[s,v]=at(real,tNow);const [px,py]=pos(s);x.fillStyle='rgba(255,210,122,.25)';x.beginPath();x.arc(px,py,26,0,7);x.fill();x.fillStyle='#ffd27a';x.beginPath();x.arc(px,py,12,0,7);x.fill()}
+  const Rp=world==='earth'?R:WORLDS[world].R,r=Math.hypot(run.d,s),gnow=world==='earth'?gReal(r):4/3*Math.PI*G*WORLDS[world].rho*r;
+  const done=real?tNow>=real.t:tNow>=text.t;
+  $('hud').innerHTML=`<b>${mmss(Math.min(tNow,(real||text).t))}</b>time since you stepped off<b style="margin-top:6px">${Math.round(Math.abs(v)*3.6).toLocaleString('en-GB')} km/h</b>speed`;
+  $('hud2').innerHTML=`<b>${world==='earth'?kmf(Math.max(0,Rp-r)):Math.round(100*(1-r/Rp))+'%'}</b>${world==='earth'?'below the surface':'of the way to the centre'}<b style="margin-top:6px">${(gnow/9.81).toFixed(2)} g</b>pull of gravity`;
+}
+let tNow=0,playing=false,last=0;
+function loop(ts){if(!playing)return;const dt=Math.min(0.05,(ts-last)/1000);last=ts;tNow+=dt*(+$('sp').value);const end=Math.max(real?real.t:0,text.t);
+  if(tNow>=end){tNow=end;playing=false;$('pl').textContent='Drop again'}draw();if(playing)requestAnimationFrame(loop)}
+$('pl').onclick=()=>{if(playing){playing=false;$('pl').textContent='Carry on';return}const end=Math.max(real?real.t:0,text.t);if(tNow>=end)tNow=0;playing=true;$('pl').textContent='Pause';last=performance.now();requestAnimationFrame(loop)};
+$('rs').onclick=()=>{playing=false;tNow=0;$('pl').textContent='Drop in';draw()};
+const spv=()=>$('spv').textContent=$('sp').value+'× real time';$('sp').oninput=spv;spv();
+// ---- place search ----
+async function find(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();if(!j.length)return null;return{lat:+j[0].lat,lon:+j[0].lon,name:j[0].display_name.split(',')[0].trim()}}
+function press(id,el){for(const b of $(id).children)b.setAttribute('aria-pressed',b===el?'true':'false')}
+$('fa').onsubmit=async e=>{e.preventDefault();const q=$('qa').value.trim();if(!q)return;$('ma').textContent='Searching…';
+  try{const p=await find(q);if(!p){$('ma').textContent="Couldn't find that place. Try a nearby town or city.";return}A=p;$('ma').textContent='';press('chips',null);compute()}catch(_){$('ma').textContent="Search isn't working right now. Try again in a moment."}};
+$('fb').onsubmit=async e=>{e.preventDefault();const q=$('qb').value.trim();if(!q)return;$('mb').textContent='Searching…';
+  try{const p=await find(q);if(!p){$('mb').textContent="Couldn't find that place. Try a nearby town or city.";return}B=p;anti=false;$('mb').textContent='';press('chips',null);compute()}catch(_){$('mb').textContent="Search isn't working right now. Try again in a moment."}};
+$('anti').onclick=()=>{anti=true;$('qb').value='';press('chips',null);compute()};
+$('me').onclick=()=>{if(!navigator.geolocation){$('ma').textContent="Your browser can't share your location.";return}$('ma').textContent='Asking your browser for your location…';
+  navigator.geolocation.getCurrentPosition(p=>{A={lat:p.coords.latitude,lon:p.coords.longitude,name:'You'};$('ma').textContent='';press('chips',null);compute()},()=>{$('ma').textContent='Location not shared. Type your town instead.'},{maximumAge:600000,timeout:10000})};
+const PRE={'Paris':{lat:48.8566,lon:2.3522,name:'Paris'},'New York':{lat:40.7128,lon:-74.006,name:'New York'},'Sydney':{lat:-33.8688,lon:151.2093,name:'Sydney'}};
+for(const b of $('chips').children)b.onclick=()=>{A={lat:51.5074,lon:-0.1278,name:'London'};$('qa').value='';$('qb').value='';
+  if(b.dataset.b==='anti'){anti=true}else{anti=false;B=PRE[b.dataset.b]}press('chips',b);compute()};
+for(const b of $('worlds').children)b.onclick=()=>{world=b.dataset.w;press('worlds',b);compute()};
+compute();
+window.__tunnel={fly,gReal,gS,sep,R}; // for checking
+})();
+</script>
+</body>
+</html>
