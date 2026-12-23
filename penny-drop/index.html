@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How fast does a penny fall from a skyscraper? · Dotmatter 003</title>
+<meta name="description" content="Drop a penny, a £2 coin, a golf ball, a phone, a raindrop or your own object from any building, your own included. See its terminal velocity, how long it falls and how hard it lands, with real air drag.">
+<link rel="canonical" href="https://dotmatter.co.uk/penny-drop/">
+<link rel="icon" href="/icon.png?v=3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<meta name="theme-color" content="#0f1118">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dotmatter">
+<meta property="og:title" content="How fast does a penny fall from a skyscraper? · Dotmatter 003">
+<meta property="og:description" content="Pick anything, pick any height, drop it. Real air, real drag: see how fast it lands and how hard.">
+<meta property="og:url" content="https://dotmatter.co.uk/penny-drop/">
+<meta property="og:image" content="https://dotmatter.co.uk/og.png?v=3">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=d3">
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:start;padding-top:clamp(96px,11vw,132px);padding-bottom:clamp(36px,5vw,64px)}
+@media(max-width:860px){.lab{grid-template-columns:1fr}}
+.stage{position:relative;width:100%;max-width:580px;margin:0 auto;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#05070f;border:1px solid var(--line)}
+.stage canvas{width:100%;height:100%;display:block}
+.hud{position:absolute;right:14px;top:12px;text-align:right;font-size:12px;color:#aab0c8;line-height:1.5;font-variant-numeric:tabular-nums;pointer-events:none}
+.hud b{display:block;color:#f4f0e7;font-size:22px;font-weight:600}
+.play{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap;align-items:center}
+.play button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 22px;background:var(--cobalt);color:#fff}
+.play button.ghost{background:none;border:1px solid var(--line);color:var(--soft)}
+.speed{display:flex;gap:6px;justify-content:center;margin-top:10px;font-size:13px;color:var(--faint);align-items:center;flex-wrap:wrap}
+.speed button{font:inherit;font-size:13px;cursor:pointer;background:none;border:1px solid var(--line);color:var(--soft);padding:6px 10px;border-radius:999px;min-height:34px}
+.speed button[aria-pressed=true]{color:var(--ink);border-color:var(--cobalt);background:var(--panel)}
+.panel h2{font-size:15px;font-family:"Instrument Sans",sans-serif;font-weight:600;color:var(--soft);margin:24px 0 8px;letter-spacing:0}
+.panel h2 b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;font-size:13px;cursor:pointer;background:none;border:1px solid var(--line);color:var(--soft);padding:8px 12px;border-radius:999px;min-height:38px}
+.chips button[aria-pressed=true]{color:var(--ink);border-color:var(--cobalt);background:var(--panel)}
+.chips button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+input[type=range]{width:100%;accent-color:var(--cobalt);height:32px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:14px;color:var(--soft)}
+.row input,.row select{font:inherit;font-size:15px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 10px;min-height:42px;width:6.2em}
+.row select{width:auto}
+.row button{font:inherit;font-size:14px;cursor:pointer;background:none;border:1px solid var(--line);color:var(--soft);padding:0 14px;border-radius:10px;min-height:42px}
+.mine{display:none;margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.mine.on{display:block}
+.mine .row{margin-top:6px}
+.verdict{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--cobalt);border-radius:12px;padding:18px 20px;margin-top:24px}
+.verdict .big{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(24px,3.2vw,34px);font-weight:800;line-height:1.1;margin:0}
+.verdict p{margin:.55em 0 0;font-size:15px;color:var(--soft)}
+.tbl{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px;font-variant-numeric:tabular-nums}
+.tbl th{text-align:right;font-weight:600;color:var(--faint);font-size:12px;padding:6px 4px;border-bottom:1px solid var(--line)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td{text-align:right;padding:9px 4px;border-bottom:1px solid var(--line)}
+.tbl td small{display:block;color:var(--faint);font-size:11px}
+.tbl td i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.tag{font-size:11px;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.t0{background:#1d2a22;color:#8fe0a6}.t1{background:#2b2a1b;color:#ffd27a}.t2{background:#33231a;color:#ffa96b}.t3{background:#3a1a1f;color:#ff8a8a}
+.tblwrap{overflow-x:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,30px)}
+.card ul{padding-left:1.1em;color:var(--soft);font-size:15px}
+.card li{margin-bottom:.5em}
+.msg{font-size:13px;color:var(--faint);min-height:1.2em;margin-top:6px}
+</style>
+</head>
+<body>
+<header class="top page-top"><div class="wrap">
+  <a class="wm" href="/" aria-label="Dotmatter home">d<i></i>tmatter</a>
+  <nav class="nav"><a href="/#log">Lab log</a><a class="opt" href="/#score">Your gut vs Physics</a><a href="/how-it-works/">How it works</a></nav>
+</div></header>
+<main>
+<section class="wrap lab">
+  <div>
+    <div class="stage"><canvas id="c" aria-label="A building made of dots with objects falling from its top side by side, leaving a ring every second so you can see each one speed up and then settle at its terminal velocity."></canvas>
+      <div class="hud" id="hud"></div></div>
+    <div class="play"><button id="pl">Drop</button><button class="ghost" id="rs">Reset</button><button class="ghost" id="sh">Copy link</button></div>
+    <div class="speed" role="group" aria-label="Playback speed">Playback: <button data-s="1" aria-pressed="true">real time</button><button data-s="2">2×</button><button data-s="5">5×</button><button data-s="10">10×</button></div>
+    <p class="msg" style="text-align:center">A ring every second of falling. Evenly spaced rings mean it has stopped speeding up. Objects drawn larger than life.</p>
+  </div>
+  <div class="panel">
+    <p class="kicker">Experiment 003 · playable</p>
+    <h1 style="font-size:clamp(32px,4.4vw,54px)">How fast does a penny fall from a skyscraper?</h1>
+    <p class="soft">Pick what to drop and where to drop it from. We let it fall through real air, step by step, and tell you how fast it lands and how hard.</p>
+
+    <h2>What to drop <span style="font-weight:400">(pick up to six to race)</span></h2>
+    <div class="chips" id="objs"></div>
+    <div class="mine" id="mine">
+      <div class="row">Mass <input id="mm" type="number" min="0.01" max="500000" step="any" value="100" aria-label="Mass in grams"> g
+        &nbsp;Size <input id="ms" type="number" min="0.1" max="300" step="any" value="5" aria-label="Size across in centimetres"> cm across</div>
+      <div class="row">Shape <select id="mf" aria-label="Shape">
+        <option value="ball">Smooth ball</option><option value="dimple">Dimpled ball (like a golf ball)</option><option value="flat">Flat, tumbling (coin, card, lid)</option><option value="slab">Chunky, tumbling (phone, book, brick)</option>
+      </select></div>
+    </div>
+
+    <h2>Drop it from <b id="hv"></b></h2>
+    <div class="chips" id="hts"></div>
+    <input id="hr" type="range" min="0" max="1000" step="1" aria-label="Height of the drop">
+    <div class="row">Your own building: <input id="fl" type="number" min="1" max="300" step="1" placeholder="floors" aria-label="Number of floors"> floors <button type="button" id="flb">Use it</button> <span style="color:var(--faint)">(about 3 m a floor)</span></div>
+
+    <h2>Where</h2>
+    <div class="chips" id="worlds">
+      <button data-w="air" aria-pressed="true">Earth, real air</button><button data-w="vac">Earth, no air</button><button data-w="moon">The Moon</button>
+    </div>
+
+    <div class="verdict" id="vd" aria-live="polite"></div>
+    <div class="tblwrap"><table class="tbl" id="tb"></table></div>
+  </div>
+</section>
+<section class="wrap" style="padding-bottom:56px">
+  <div class="card">
+    <h3>What this model counts, and what it leaves out</h3>
+    <ul>
+      <li>Each object falls from rest through still, sea-level air (density 1.20 kg/m³) with gravity 9.81 m/s² and quadratic air drag. Drag grows with the square of speed, so every object stops speeding up at its own terminal velocity.</li>
+      <li>The presets use the same settings as the episode. From the Empire State Building's 86th-floor deck (320 m) they give: penny 29.1 s, 41 km/h, 0.16 J · golf ball 10.2 s, 161 km/h, 46 J · phone 15.5 s, 83 km/h, 53 J · bowling ball 8.3 s, 262 km/h, about 19,000 J.</li>
+      <li>Penny: a 2.5 g US cent, tumbling, with drag set to match Louis Bloomfield's wind-tunnel finding of about 25 mph (40 km/h). The £2 coin (12 g, 28.4 mm) uses the same tumbling-coin drag, scaled to its size and weight. Raindrop: a 2 mm drop, about 23 km/h.</li>
+      <li>Your own object uses a typical drag number for its shape. Real drag changes with speed, spin and wobble, so treat it as a good estimate, not a guarantee.</li>
+      <li>"How hard it lands" is the energy it carries at the bottom. The 79 J line is the one NATO uses for a fragment that can cause a serious injury. Energy isn't the whole story (a sharp point or a small contact area hurts more), so the labels are a rough guide.</li>
+      <li>Not modelled: wind, updrafts up the side of the building, and ledges. In real life they make it even less likely that a coin reaches the street at all.</li>
+      <li>Please don't drop anything off a tall building. It's dangerous, and it's against the rules almost everywhere. Drop things here instead.</li>
+    </ul>
+    <p class="soft" style="margin:0">Sources: L. A. Bloomfield, wind-tunnel tests of falling pennies (University of Virginia); MythBusters, "Penny Drop" (2003); Heisinger, Newton &amp; Kanso, J. Fluid Mech. (2014); NATO AASTP-1 (79 J hazardous-fragment criterion); NASA, Apollo 15 hammer and feather drop (1971). ▶ <a href="https://youtu.be/aPWw1X8-wTA">Watch the episode on YouTube</a></p>
+  </div>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><span>Don't drop things off buildings. Drop them here.</span><span>© 2026 Dotmatter · <a href="/">dotmatter.co.uk</a></span></div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const RHO=1.20,PI=Math.PI;
+const WORLDS={air:{g:9.81,air:true,name:'Earth'},vac:{g:9.81,air:false,name:'Earth with no air'},moon:{g:1.62,air:false,name:'the Moon'}};
+// m in kg, A in m², Cd tuned so the presets match the episode's simulation.
+const OBJ={
+  penny:{name:'Penny',short:'Penny',sub:'2.5 g',m:.0025,A:PI*.01905**2/4,Cd:1.12,col:'#d98b5f',r:4,kind:'coin'},
+  two:{name:'£2 coin',short:'£2',sub:'12 g',m:.012,A:PI*.0284**2/4,Cd:1.12,col:'#e8c467',r:5,kind:'coin2'},
+  golf:{name:'Golf ball',short:'Golf',sub:'45.9 g',m:.0459,A:PI*.0427**2/4,Cd:.25,col:'#f4f0e7',r:5,kind:'ball'},
+  phone:{name:'Phone',short:'Phone',sub:'200 g',m:.2,A:.150*.072,Cd:.567,col:'#9aa6ff',r:7,kind:'slab'},
+  rain:{name:'Raindrop',short:'Rain',sub:'2 mm',m:4.19e-6,A:PI*.002**2/4,Cd:.52,col:'#6fd3ff',r:4,kind:'drop'},
+  bowl:{name:'Bowling ball',short:'Bowling',sub:'7.26 kg',m:7.26,A:PI*.218**2/4,Cd:.177,col:'#345af0',r:9,kind:'ball'},
+  mine:{name:'Your object',short:'Yours',sub:'',m:.1,A:0,Cd:.47,col:'#ff7ab6',r:6,kind:'ball'}
+};
+const SHAPES={ball:{Cd:.47,kind:'ball'},dimple:{Cd:.25,kind:'ball'},flat:{Cd:1.12,kind:'coin'},slab:{Cd:.6,kind:'slab'}};
+const HEIGHTS=[['Your house',6],['Big Ben',96],['Blackpool Tower',158],['The Shard deck',244],['Eiffel Tower top',276],['Empire State deck',320],['Burj Khalifa deck',555]];
+
+let sel=['penny','golf','phone','bowl'],H=320,W='air',speed=1,T=0,running=false,done=false;
+function setMine(){const m=Math.max(1e-5,(+$('mm').value||100)/1000),d=Math.max(.001,(+$('ms').value||5)/100),f=$('mf').value,S=SHAPES[f],o=OBJ.mine;
+  o.m=m;o.Cd=S.Cd;o.kind=S.kind;o.A=f==='slab'?d*d*.48:PI*d*d/4;o.r=Math.max(3,Math.min(11,3+Math.log10(m*1000+1)*2));o.sub=`${+(m*1000).toPrecision(3)} g, ${+(d*100).toPrecision(3)} cm`}
+
+// Quadratic drag: dv/dt = g(1 - v²/vt²). Exact solution: v = vt·tanh(gt/vt), fallen = (vt²/g)·ln cosh(gt/vt).
+const lncosh=a=>a+Math.log1p(Math.exp(-2*a))-Math.LN2;
+function vtOf(o){const w=WORLDS[W];return w.air?Math.sqrt(2*o.m*w.g/(RHO*o.A*o.Cd)):Infinity}
+function result(o){const g=WORLDS[W].g,vt=vtOf(o);
+  if(!isFinite(vt)){const t=Math.sqrt(2*H/g),v=g*t;return{vt,t,v,E:.5*o.m*v*v,x99:null}}
+  const x=g*H/(vt*vt),t=vt/g*(x+Math.log(1+Math.sqrt(-Math.expm1(-2*x)))),v=vt*Math.sqrt(-Math.expm1(-2*x));
+  return{vt,t,v,E:.5*o.m*v*v,x99:vt*vt/(2*g)*Math.log(1/(1-.99*.99))}}
+function state(o,t){const g=WORLDS[W].g,vt=vtOf(o);let y,v;
+  if(!isFinite(vt)){y=.5*g*t*t;v=g*t}else{const a=g*t/vt;y=vt*vt/g*lncosh(a);v=vt*Math.tanh(a)}
+  return y>=H?null:{y,v}}
+
+const kmh=v=>v*3.6,mph=v=>v*2.23694;
+const fmtT=t=>t<60?`${t.toFixed(1)} s`:`${Math.floor(t/60)} min ${String(Math.round(t%60)).padStart(2,'0')} s`;
+const fmtE=E=>E>=10000?`about ${(Math.round(E/1000)*1000).toLocaleString('en-GB')} J`:E>=1000?`${(Math.round(E/10)*10).toLocaleString('en-GB')} J`:E>=10?`${Math.round(E)} J`:E>=.1?`${E.toFixed(2)} J`:E>=.001?`${(E*1000).toFixed(1)} mJ`:`${(E*1e6).toFixed(1)} µJ`;
+const fmtH=h=>h>=1000?`${(h/1000).toFixed(2)} km`:`${Math.round(h)} m`;
+function danger(E){return E<1?['t0','like a flick']:E<10?['t1','stings, could bruise']:E<79?['t2','could seriously hurt']:['t3','over the 79 J danger line']}
+
+// --- controls ---
+function buildChips(){
+  $('objs').innerHTML=Object.entries(OBJ).map(([k,o])=>`<button data-o="${k}" aria-pressed="${sel.includes(k)}"><i style="background:${o.col}"></i>${o.name}</button>`).join('');
+  $('objs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.o;
+    if(sel.includes(k)){if(sel.length>1)sel=sel.filter(x=>x!==k)}else{if(sel.length>=6)sel.shift();sel.push(k)}
+    $('objs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',sel.includes(x.dataset.o)));
+    $('mine').classList.toggle('on',sel.includes('mine'));reset()});
+  $('hts').innerHTML=HEIGHTS.map(([n,h])=>`<button data-h="${h}">${n} · ${h} m</button>`).join('');
+  $('hts').querySelectorAll('button').forEach(b=>b.onclick=()=>setH(+b.dataset.h))}
+// slider: log scale 1 m to 1,000 m
+const s2h=s=>Math.round(Math.pow(10,s/1000*3)),h2s=h=>Math.round(Math.log10(Math.max(1,h))/3*1000);
+function setH(h){H=Math.max(1,Math.min(1000,Math.round(h)));$('hr').value=h2s(H);
+  $('hts').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===H));reset()}
+$('hr').oninput=()=>setH(s2h(+$('hr').value));
+$('flb').onclick=()=>{const n=+$('fl').value;if(n>0)setH(n*3)};
+$('fl').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('flb').click()}};
+['mm','ms','mf'].forEach(id=>$(id).oninput=()=>{setMine();reset()});
+$('worlds').querySelectorAll('button').forEach(b=>b.onclick=()=>{W=b.dataset.w;$('worlds').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));reset()});
+document.querySelectorAll('.speed button').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('.speed button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('pl').onclick=()=>{if(done)reset();running=!running;$('pl').textContent=running?'Pause':'Drop';if(reduce&&running){T=Math.max(...sel.map(k=>result(OBJ[k]).t))+.01;running=false;$('pl').textContent='Drop';done=true;draw()}};
+$('rs').onclick=reset;
+$('sh').onclick=async()=>{writeHash();try{await navigator.clipboard.writeText(location.href);$('sh').textContent='Link copied'}catch(e){$('sh').textContent='Copy from the address bar'}setTimeout(()=>$('sh').textContent='Copy link',2200)};
+
+function writeHash(){const p=new URLSearchParams({o:sel.join(','),h:H,w:W});if(sel.includes('mine'))p.set('my',[$('mm').value,$('ms').value,$('mf').value].join(','));
+  try{history.replaceState(null,'','#'+p.toString())}catch(e){}}
+function readHash(){try{const p=new URLSearchParams(location.hash.slice(1));
+  if(p.get('o')){const o=p.get('o').split(',').filter(k=>OBJ[k]).slice(0,6);if(o.length)sel=o}
+  if(p.get('h'))H=Math.max(1,Math.min(1000,+p.get('h')||320));if(WORLDS[p.get('w')])W=p.get('w');
+  if(p.get('my')){const[m,s,f]=p.get('my').split(',');if(+m>0)$('mm').value=m;if(+s>0)$('ms').value=s;if(SHAPES[f])$('mf').value=f}}catch(e){}}
+
+// --- results ---
+function report(){
+  const rs=sel.map(k=>({k,o:OBJ[k],r:result(OBJ[k])}));
+  $('hv').textContent=fmtH(H)+(H>=6?` (about ${Math.max(1,Math.round(H/3))} floors)`:'');
+  $('tb').innerHTML=`<tr><th>Object</th><th>Top speed it can reach</th><th>Time to fall</th><th>Lands at</th><th>Hits with</th></tr>`+rs.map(({o,r})=>{const[t,l]=danger(r.E);
+    return`<tr><td><i style="background:${o.col}"></i>${o.name}<small>${o.sub}</small></td><td>${isFinite(r.vt)?`${Math.round(kmh(r.vt))} km/h<small>${Math.round(mph(r.vt))} mph</small>`:'no limit<small>no air</small>'}</td><td>${fmtT(r.t)}</td><td>${Math.round(kmh(r.v))} km/h<small>${Math.round(mph(r.v))} mph</small></td><td>${fmtE(r.E)}<small><span class="tag ${t}">${l}</span></small></td></tr>`}).join('');
+  // verdict: about the penny if it's in, otherwise the first object; then the most dangerous one
+  const main=rs.find(x=>x.k==='penny')||rs[0],worst=rs.reduce((a,b)=>b.r.E>a.r.E?b:a),r=main.r,w=WORLDS[W];
+  let big,p;
+  if(!w.air){big=`From ${fmtH(H)} on ${w.name}, everything lands together: ${fmtT(r.t)}, ${Math.round(kmh(r.v))} km/h.`;
+    p=`Without air, weight and shape stop mattering, just like Galileo said and Apollo 15 showed with a hammer and a feather. ${W==='vac'?`The ${main.o.name.toLowerCase()} would hit with ${fmtE(r.E)}, which is ${danger(r.E)[1]}. Air is the only reason a penny is safe.`:`Moon gravity is a sixth of ours, so it's a slower, gentler fall.`}`}
+  else{const frac=r.v/r.vt;
+    big=`The ${main.o.name.toLowerCase()} lands at ${Math.round(kmh(r.v))} km/h, after ${fmtT(r.t)}.`;
+    p=frac>.97?`It hit its terminal velocity of ${Math.round(kmh(r.vt))} km/h after only about ${fmtH(Math.min(H,r.x99))} of falling and never got any faster. Dropping it from higher changes nothing.`:`It was still speeding up when it landed: ${Math.round(frac*100)}% of its top speed of ${Math.round(kmh(r.vt))} km/h. Go higher and it lands harder, up to that limit.`;
+    p+=` It hits with ${fmtE(r.E)}: ${danger(r.E)[1]}.`;
+    if(worst!==main)p+=` The one to worry about here is the ${worst.o.name.toLowerCase()}: ${Math.round(kmh(worst.r.v))} km/h and ${fmtE(worst.r.E)}${worst.r.E>=79?', over the 79 J line':''}.`}
+  $('vd').innerHTML=`<p class="big">${big}</p><p>${p}</p>`;
+  return rs}
+
+// --- drawing ---
+const cv=$('c'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let S={},rings=[],lastRing=[];
+function fit(){const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*d;cv.height=h*d;S={g:cv.getContext('2d'),w,h};S.g.setTransform(d,0,0,d,0,0)}
+function reset(){T=0;running=false;done=false;rings=[];lastRing=sel.map(()=>-1);$('pl').textContent='Drop';writeHash();report();draw()}
+function shape(g,o,x,y,R,t){g.fillStyle=o.col;g.strokeStyle=o.col;
+  if(o.kind==='coin'||o.kind==='coin2'){const sq=Math.abs(Math.cos(t*9+x));g.beginPath();g.ellipse(x,y,R,Math.max(.8,R*sq),0,0,7);g.fill();
+    if(o.kind==='coin2'){g.fillStyle='#c9cdd6';g.beginPath();g.ellipse(x,y,R*.62,Math.max(.5,R*.62*sq),0,0,7);g.fill()}}
+  else if(o.kind==='slab'){g.save();g.translate(x,y);g.rotate(t*5.3);g.beginPath();g.roundRect?g.roundRect(-R*.5,-R,R,R*2,R*.18):g.rect(-R*.5,-R,R,R*2);g.fill();g.restore()}
+  else if(o.kind==='drop'){g.beginPath();g.arc(x,y+R*.25,R*.75,0,PI);g.lineTo(x,y-R*1.1);g.closePath();g.fill()}
+  else{g.beginPath();g.arc(x,y,R,0,7);g.fill()}}
+function lay(){const w=S.w,bw=w<480?Math.min(w*.13,56):Math.min(w*.2,92),x0=bw+(w<480?48:76),lw=(w-x0-12)/sel.length,narrow=lw<78;return{bw,x0,lw,narrow}}
+function draw(){if(!S.g)return;const g=S.g,{w,h}=S;g.clearRect(0,0,w,h);
+  const L=lay(),top=46,gy=h-(L.narrow?82:58),pxm=(gy-top)/H;
+  // building of dots, scaled to the drop height, with the deck at the top
+  const bw=L.bw,sp=Math.max(4,Math.min(7,(gy-top)/60));
+  for(let y=gy;y>=top;y-=sp)for(let x=14;x<14+bw;x+=sp){const lit=((x*7+y*3)|0)%11===0;g.fillStyle=lit?'rgba(255,210,122,.55)':'rgba(244,240,231,.13)';g.beginPath();g.arc(x,y,1.1,0,7);g.fill()}
+  g.strokeStyle='rgba(244,240,231,.5)';g.lineWidth=1.5;g.beginPath();g.moveTo(14,top);g.lineTo(w-14,top);g.setLineDash([3,5]);g.stroke();g.setLineDash([]);
+  g.strokeStyle='rgba(244,240,231,.35)';g.beginPath();g.moveTo(0,gy+.5);g.lineTo(w,gy+.5);g.stroke();
+  // height ruler
+  g.fillStyle='#5d6172';g.font='11px Instrument Sans, sans-serif';g.textAlign='left';
+  const step=[1,2,5,10,20,50,100,200,500].find(s=>H/s<=8)||200;for(let m=0;m<=H;m+=step){const y=gy-m*pxm;g.fillRect(18+bw,y,5,1);if(m>0&&gy-y>14)g.fillText(fmtH(m),26+bw,y+4)}
+  g.fillStyle='#9b9eac';g.fillText(`${fmtH(H)} drop`,14,top-10);
+  // lanes
+  const{x0,lw,narrow}=L;
+  for(const r of rings){const o=OBJ[r.k];g.globalAlpha=.42;g.strokeStyle=o.col;g.lineWidth=1;g.beginPath();g.arc(r.x,top+r.y*pxm,o.r+2.5,0,7);g.stroke()}g.globalAlpha=1;
+  sel.forEach((k,i)=>{const o=OBJ[k],x=x0+lw*(i+.5),s=state(o,T),R=o.r*(w<420?.8:1);
+    const y=s?top+s.y*pxm:gy-R;shape(g,o,x,Math.max(top,y),R,s?T:0);
+    const dy=narrow&&i%2?34:0;g.textAlign='center';g.fillStyle='#9b9eac';g.font=`${narrow?10:11}px Instrument Sans, sans-serif`;g.fillText(narrow?o.short:o.name,x,gy+16+dy);
+    const r=result(o),v=s?s.v:(T>0?r.v:0);g.fillStyle=s?'#f4f0e7':'#ffd27a';g.font=`600 ${narrow?11:13}px Instrument Sans, sans-serif`;g.fillText(narrow?`${Math.round(kmh(v))}`:`${Math.round(kmh(v))} km/h`,x,gy+31+dy)});
+  if(narrow){g.textAlign='left';g.fillStyle='#5d6172';g.font='11px Instrument Sans, sans-serif';g.fillText('speeds in km/h',14,gy+31)}
+  const tl=Math.max(...sel.map(k=>result(OBJ[k]).t));$('hud').innerHTML=`<b>${fmtT(Math.min(T,tl))}</b>${done?'all landed':running?'falling':T>0?'paused':'ready'}`}
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(running){T+=dt*speed;const tl=Math.max(...sel.map(k=>result(OBJ[k]).t));
+    sel.forEach((k,i)=>{const s=state(OBJ[k],T),sec=Math.floor(T);if(s&&sec>lastRing[i]){lastRing[i]=sec;const{x0,lw}=lay();rings.push({k,x:x0+lw*(i+.5),y:s.y})}});
+    if(T>=tl){T=tl+.001;running=false;done=true;$('pl').textContent='Drop again'}draw()}
+  requestAnimationFrame(frame)}
+
+readHash();buildChips();setMine();$('mine').classList.toggle('on',sel.includes('mine'));
+$('worlds').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w===W));
+fit();setH(H);new ResizeObserver(()=>{fit();rings=[];lastRing=sel.map(()=>-1);draw()}).observe(cv);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

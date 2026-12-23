@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dotmatter · Ask what if. Then run the physics.</title>
-<meta name="description" content="What if Earth stopped spinning? What if you fell through a tunnel to the other side? What is left of Britain if all the ice melts? Which black hole should you fall into? Dotmatter answers big what-ifs with real physics simulations you can play yourself.">
+<meta name="description" content="What if Earth stopped spinning? What if you fell through a tunnel to the other side? How fast does a penny fall from a skyscraper? What is left of Britain if all the ice melts? Which black hole should you fall into? Dotmatter answers big what-ifs with real physics simulations you can play yourself.">
 <link rel="canonical" href="https://dotmatter.co.uk/">
 <link rel="icon" href="/icon.png?v=3">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
@@ -48,7 +48,7 @@
   <ol class="log">
     <li><span class="n">001</span><div><h3><a href="/earth-stops-spinning/">What if Earth stopped spinning?</a></h3><p>Everyone talks about the winds. We simulated the oceans.</p><span class="st">Out now · <a href="/earth-stops-spinning/">Play it yourself</a> · <a href="https://youtu.be/_Tnc2bc-yy0">Watch</a></span></div><canvas id="m1" aria-label="A globe of dots whose oceans drain towards the poles"></canvas></li>
     <li><span class="n">002</span><div><h3><a href="/gravity-tunnel/">A tunnel through the Earth</a></h3><p>Jump in at one end. How long until you come out the other?</p><span class="st">Out now · <a href="/gravity-tunnel/">Play it yourself</a> · <a href="https://youtu.be/VbQpbj0yX8g">Watch</a></span></div><canvas id="m2" aria-label="A ball falling back and forth through a tunnel in a planet"></canvas></li>
-    <li><span class="n">003</span><div><h3>The "deadly" penny drop</h3><p>A coin and a bowling ball from 300 metres up. Which one should you fear?</p><span class="st">Coming soon</span></div><canvas id="m3" aria-label="A penny and a bowling ball falling side by side from a great height"></canvas></li>
+    <li><span class="n">003</span><div><h3><a href="/penny-drop/">How fast does a penny fall from a skyscraper?</a></h3><p>I dropped 4 things from 320 metres to find out. Only one of them should scare you.</p><span class="st">Out now · <a href="/penny-drop/">Play it yourself</a> · <a href="https://youtu.be/aPWw1X8-wTA">Watch</a></span></div><canvas id="m3" aria-label="A penny and a bowling ball falling side by side from a skyscraper"></canvas></li>
     <li><span class="n">004</span><div><h3>What's left of Britain if all the ice melts?</h3><p>Every map says the sea rises 66 metres. Ice has gravity, and that changes the answer.</p><span class="st">Coming soon</span></div><canvas id="m4" aria-label="A cross-section of land made of dots as the sea rises and falls over it"></canvas></li>
     <li><span class="n">005</span><div><h3>Which black hole should you fall into?</h3><p>A small one, or one bigger than the solar system? The answer sounds backwards.</p><span class="st">Coming soon</span></div><canvas id="m5" aria-label="A column of dots stretching as it falls toward a black hole while the stars around it bend into a ring"></canvas></li>
     <li><span class="n">006</span><div><h3>What if the Moon were half as far away?</h3><p>Twice as wide in the sky. And one bay on Earth goes out of control.</p><span class="st">Coming soon</span></div><canvas id="m6" aria-label="A ring of ocean dots stretched into a bulge by a Moon that drifts closer"></canvas></li>
@@ -146,18 +146,18 @@ S=fit(cv);new ResizeObserver(()=>{S=fit(cv);draw(0)}).observe(cv);
 if(reduce)draw(0);else every(draw);
 }
 
-// 003: penny vs bowling ball from 300 m with real drag (time sped up 8x). The penny hits terminal speed fast and falls behind.
+// 003: penny vs bowling ball from 320 m (the Empire State deck) with real drag, as in the episode (time sped up 8x). The penny hits terminal speed fast and falls behind.
 {
 const cv=document.getElementById('m3');let S,a,b,hold=0;
-function reset(){a={y:0,v:0,vt:11};b={y:0,v:0,vt:85};hold=0}
-function step(o,dt){if(o.y>=300)return;o.v+=9.81*(1-o.v*o.v/(o.vt*o.vt))*dt;o.y=Math.min(300,o.y+o.v*dt)}
-function draw(dt){const g=S.g;g.clearRect(0,0,S.w,S.h);const top=8,bot=S.h-8,Y=m=>top+m/300*(bot-top);
+function reset(){a={y:0,v:0,vt:11.3};b={y:0,v:0,vt:134};hold=0}
+function step(o,dt){if(o.y>=320)return;o.v+=9.81*(1-o.v*o.v/(o.vt*o.vt))*dt;o.y=Math.min(320,o.y+o.v*dt)}
+function draw(dt){const g=S.g;g.clearRect(0,0,S.w,S.h);const top=8,bot=S.h-8,Y=m=>top+m/320*(bot-top);
   for(let i=0;i<20;i++){step(a,dt*8/20);step(b,dt*8/20)}
-  if(a.y>=300&&b.y>=300){hold+=dt;if(hold>1.6)reset()}
+  if(a.y>=320&&b.y>=320){hold+=dt;if(hold>1.6)reset()}
   const xa=S.w*.36,xb=S.w*.64;g.strokeStyle='rgba(244,240,231,.14)';g.lineWidth=1;g.beginPath();g.moveTo(S.w*.2,bot+.5);g.lineTo(S.w*.8,bot+.5);g.stroke();
   g.fillStyle=CREAM;g.beginPath();g.arc(xa,Y(a.y)-3,3,0,7);g.fill();g.beginPath();g.arc(xb,Y(b.y)-6,6,0,7);g.fill()}
 S=fit(cv);reset();new ResizeObserver(()=>{S=fit(cv);draw(0)}).observe(cv);
-if(reduce){a.y=300;b.y=300;draw(0)}else every(draw);
+if(reduce){a.y=320;b.y=320;draw(0)}else every(draw);
 }
 
 // 004: a cross-section of Britain in dots, lowland valley to hills. The sea rises and falls; drowned land fades.
